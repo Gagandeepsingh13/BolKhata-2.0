@@ -331,6 +331,10 @@ svg.i .d {
 .entry {
   flex-wrap: wrap;
 }
+/* On a narrow phone the undo button moves below instead of squeezing the text. */
+.entry .row-main {
+  flex-basis: 150px;
+}
 
 .searchbox {
   display: flex;
@@ -701,6 +705,14 @@ svg.i .d {
 }
 .card-body {
   font-size: 15px;
+}
+.card-items > span {
+  display: block;
+  font-size: 13px;
+  color: var(--soft);
+}
+.card-items > b {
+  overflow-wrap: anywhere;
 }
 .card-heard {
   font-size: 13px;

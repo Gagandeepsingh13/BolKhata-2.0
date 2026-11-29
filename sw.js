@@ -9,7 +9,7 @@
  * Bump VERSION on every release; old caches are deleted on activate.
  */
 
-const VERSION = "bol-khata-v2.1.0";
+const VERSION = "bol-khata-v2.1.1";
 
 const SHELL = [
   "./",

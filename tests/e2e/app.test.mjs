@@ -795,3 +795,35 @@ e2e("no API key or audio ends up in the app's storage keys by default", async ()
   assert.equal(settings, null, "nothing written until the user changes a setting");
   await context.close();
 });
+
+e2e("phone: changing screen closes an open question and saves nothing", async () => {
+  const { page, context, errors } = await openApp({}, { width: 360, height: 740 }, "manual");
+  await say(page, "Suresh 200");
+  await page.waitForSelector('#status [data-action="ask-direction"]');
+  await tap(page, '[data-nav="reports"]');
+  await page.waitForFunction(() => document.querySelector("#status").hidden);
+  assert.match(await text(page, "#notice"), /Nothing was saved/);
+  await tap(page, '[data-nav="home"]');
+  assert.equal(await page.$eval("#status", (el) => el.hidden), true);
+  assert.equal(await text(page, "#total"), "₹0");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+e2e("phone: a customer's history stays readable and fits the screen", async () => {
+  const { page, context, errors } = await openApp({}, { width: 360, height: 740 });
+  await say(page, "Ramesh ko do kilo chini, 180 rupaye udhaar");
+  await clickAction(page, "create");
+  await totalIs(page, "₹180");
+  await clickAction(page, "dismiss");
+  await tap(page, '#screen-home [data-action="open-customer"], .row--button[data-action="open-customer"]');
+  await page.waitForSelector(".entry .row-main");
+  const { textWidth, overflow } = await page.evaluate(() => ({
+    textWidth: document.querySelector(".entry .row-main").getBoundingClientRect().width,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  assert.ok(textWidth >= 140, `history text is only ${textWidth}px wide`);
+  assert.ok(overflow <= 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

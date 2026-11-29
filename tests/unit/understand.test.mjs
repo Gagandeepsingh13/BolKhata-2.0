@@ -106,6 +106,14 @@ test("short spoken answers fill the draft; a new entry does not", () => {
   assert.equal(amount.amount, 150);
 });
 
+test("a question about the books never answers an open entry", () => {
+  const { draft } = run("महेश का 100 रुपया");
+  const noOne = { ...draft, customerId: "", customerName: "", newName: "Suresh" };
+  for (const question of ["Ramesh ka kitna baaki", "Ramesh ko reminder bhej do", "आज का हिसाब", "कुल कितना बाकी है"]) {
+    assert.equal(answerDraft(noOne, question, roster), null, question);
+  }
+});
+
 test("pronouns and filler never become a customer; the app asks who", () => {
   const nameless = [
     "अभी ₹50 मैं इसमें से घटा दो", "इसमें से 50 कम कर दो", "isme se 50 kam kar do", "इनका 200 जमा",

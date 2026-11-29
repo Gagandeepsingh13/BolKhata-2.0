@@ -27,7 +27,7 @@ import { validateCommand } from "../lib/intent/validate.js";
 import { renderReply } from "../lib/speech/numerals.js";
 import { phrase } from "../lib/speech/phrases.js";
 import { t, tf, label, bilingual, setLang } from "../lib/i18n.js";
-import { yesNo, reportRequest } from "../lib/intent/answers.js";
+import { yesNo, reportRequest, isLookup } from "../lib/intent/answers.js";
 import { reportText, duesText, statementText, periodTxns, totals, whatsappLink, telegramLink } from "../lib/report.js";
 import { initVoices, speak, cancelSpeech } from "../lib/speech/speak.js";
 import { formatRupees, formatToday, escapeHtml } from "../lib/format.js";
@@ -215,10 +215,22 @@ function navigate(hash) {
 function onRoute() {
   route = parseRoute();
   typingOpen = false;
-  if (view && !DECISIONS.has(view.type)) view = null;
+  if (view && DECISIONS.has(view.type)) abandonDecision();
+  view = null;
   if (route.screen === "settings") renderSettings(route.id);
   window.scrollTo(0, 0);
   render();
+}
+
+/** Leaving the screen closes an open question. Nothing is saved, and the app says so. */
+function abandonDecision() {
+  voice.cancel();
+  cancelSpeech();
+  speechTurn += 1;
+  state.held = null;
+  state.pending = null;
+  state.draft = null;
+  state.notice = { titleKey: "app.notSaved", bodyKey: "app.closedUnsaved" };
 }
 
 function goBack() {
@@ -611,7 +623,7 @@ async function answerOpenCard(text) {
     // "मिस्त्री वाला" or a name picks one of the listed customers.
     const listed = (view.candidates || []).map((c) => ({ ...c, note: c.note || "" }));
     const words = tokenize(text);
-    if (words.length <= 4 && !parseAmount(words).amount) {
+    if (words.length <= 4 && !parseAmount(words).amount && !isLookup(text, roster())) {
       const byName = pickCustomer(matchCustomers(words, listed).matches).customer;
       const byNote = listed.filter((c) => c.note && tokenize(c.note).every((tok) => words.includes(tok)));
       const chosen = byName || (byNote.length === 1 ? byNote[0] : null);

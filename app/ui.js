@@ -213,7 +213,9 @@ const heard = (view, lang) => {
   return view.heard ? `<p class="card-heard">${esc(word)}: “${esc(view.heard)}”</p>` : "";
 };
 const items = (view, lang) =>
-  view.items?.length ? `<p class="card-body">${t("app.items", lang)}: ${view.items.map(esc).join(", ")}</p>` : "";
+  view.items?.length
+    ? `<p class="card-body card-items"><span>${t("app.items", lang)}</span><b>${view.items.map(esc).join(", ")}</b></p>`
+    : "";
 const button = (action, text, { cls = "", iconName = "", extra = "" } = {}) =>
   `<button class="btn ${cls}" type="button" data-action="${action}" ${extra}>${iconName ? icon(iconName) : ""}${text}</button>`;
 const factBox = (title, valueHtml, iconName = "wallet") =>
