@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="hi" data-t="indigo" data-m="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f6fb" />
+    <meta
+      name="description"
+      content="Bol Khata — a voice-first khata for kirana shopkeepers. Speak an entry, hear the balance."
+    />
+    <title>Bol Khata — बोल खाता</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <script src="./app/theme-boot.js"></script>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/app.css" />
+  </head>
+  <body>
+    <header id="bar" class="topbar">
+      <button id="back" class="icon-btn" type="button" hidden><span data-icon="back"></span></button>
+      <span id="logo" class="logo" aria-hidden="true"></span>
+      <div class="topbar-title">
+        <h1 id="pageTitle">बोल खाता</h1>
+        <p id="pageSub"></p>
+      </div>
+      <button id="barAction" class="icon-btn" type="button" hidden></button>
+    </header>
+
+    <main id="app" class="app">
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <section id="screen-home" class="screen screen--home">
+        <div class="col">
+          <div class="hero">
+            <svg class="hero-deco" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="18" /><circle cx="50" cy="50" r="28" />
+              <circle cx="50" cy="50" r="38" /><circle cx="50" cy="50" r="48" />
+            </svg>
+            <span class="hero-label" id="totalLabel">Kul lena baaki</span>
+            <strong id="total" class="hero-money">₹0</strong>
+            <span class="hero-chips"><span id="countChip"></span><span id="owingChip"></span></span>
+          </div>
+
+          <div class="duo">
+            <div class="mini">
+              <span class="badge red" data-icon="udhaar"></span>
+              <div><span data-label="home.udhaarToday"></span><b id="todayCredit">₹0</b></div>
+            </div>
+            <div class="mini">
+              <span class="badge green" data-icon="jama"></span>
+              <div><span data-label="home.jamaToday"></span><b id="todayPay">₹0</b></div>
+            </div>
+          </div>
+
+          <button id="engine" class="engine" type="button"></button>
+
+          <div id="deskTalk" class="desk-talk">
+            <p id="holdHint" class="desk-hint"></p>
+          </div>
+        </div>
+
+        <div class="col">
+          <h2 class="sec" data-label="app.customers"></h2>
+          <label class="searchbox">
+            <span data-icon="search"></span>
+            <input id="search" type="search" autocomplete="off" />
+          </label>
+          <div id="sorts" class="filters filters--small" role="group"></div>
+          <ul id="customers" class="list"></ul>
+          <div id="empty" class="empty" hidden>
+            <strong id="emptyTitle"></strong>
+            <span id="emptyBody"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-reports" class="screen screen--narrow" hidden></section>
+      <section id="screen-customer" class="screen screen--narrow" hidden></section>
+      <section id="screen-settings" class="screen screen--narrow" hidden></section>
+    </main>
+
+    <div id="veil" class="veil" hidden></div>
+    <section id="status" class="sheet" aria-live="polite" hidden></section>
+
+    <section id="typing" class="sheet sheet--typing" hidden>
+      <div class="card">
+        <span class="grab" aria-hidden="true"></span>
+        <h2 class="card-title" data-label="type.title"></h2>
+        <div id="typeSlot">
+          <form id="textform" class="textform" autocomplete="off">
+            <input id="text" type="text" maxlength="300" enterkeyhint="send" />
+            <button id="send" class="send" type="submit"><span data-icon="yaad"></span></button>
+          </form>
+        </div>
+        <div id="typeChips" class="chips"></div>
+      </div>
+    </section>
+
+    <div id="listen" class="listen" hidden>
+      <p id="listenTitle" class="listen-title" aria-live="assertive"></p>
+      <div class="rings" aria-hidden="true"><span class="core" data-icon="mic"></span></div>
+      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p id="interim" class="listen-said" aria-live="polite"></p>
+      <p id="listenHint" class="listen-hint"></p>
+      <button id="listenCancel" class="btn" type="button" hidden></button>
+    </div>
+
+    <nav id="nav" class="nav" aria-label="Main">
+      <button type="button" data-nav="home"><span data-icon="khata"></span><span data-label="nav.khata"></span></button>
+      <button type="button" data-nav="reports"><span data-icon="report"></span><span data-label="nav.reports"></span></button>
+      <span id="micSlot" class="mic-slot">
+        <button id="mic" class="mic" type="button"><span data-icon="mic"></span></button>
+      </span>
+      <button type="button" data-nav="type"><span data-icon="likho"></span><span data-label="nav.type"></span></button>
+      <button type="button" data-nav="settings" id="settingsBtn"><span data-icon="settings"></span><span data-label="nav.settings"></span></button>
+    </nav>
+
+    <noscript>Bol Khata needs JavaScript enabled.</noscript>
+    <script type="module" src="./app/main.js"></script>
+  </body>
+</html>

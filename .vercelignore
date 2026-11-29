@@ -1,0 +1,16 @@
+# Upload only the static app. Secrets and developer files stay local.
+.env
+.env.*
+.git
+node_modules
+tests
+scripts
+nginx
+Dockerfile
+docker-compose.yml
+.dockerignore
+.gitignore
+.gitattributes
+package.json
+package-lock.json
+README.md

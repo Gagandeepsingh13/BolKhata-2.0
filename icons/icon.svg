@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Bol Khata</title>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6456f0"/><stop offset="1" stop-color="#2a1f8f"/></linearGradient><clipPath id="c"><rect width="512" height="512" rx="116"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="url(#g)"/>
+    <g fill="none" stroke="#f7c66a" stroke-width="5" opacity="0.28">
+      <circle cx="400" cy="108" r="70"/><circle cx="400" cy="108" r="118"/><circle cx="400" cy="108" r="166"/>
+    </g>
+    <rect x="144" y="104" width="224" height="304" rx="48" fill="#ffffff"/>
+    <path d="M212 104v304" stroke="#4b3fd1" stroke-width="16" opacity="0.35"/>
+    <path d="M262 104v128l34-30 34 30V104" fill="#f7c66a"/>
+    <g fill="none" stroke="#2a1f8f" stroke-width="22" stroke-linecap="round">
+      <path d="M262 290v28M296 268v72M330 290v28"/>
+    </g>
+  </g>
+</svg>

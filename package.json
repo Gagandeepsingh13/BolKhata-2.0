@@ -1,0 +1,22 @@
+{
+  "name": "bol-khata",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voice-first Hinglish khata for kirana shopkeepers",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "eval": "node scripts/eval.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/unit/",
+    "test:e2e": "node --test tests/e2e/",
+    "test:all": "node --test tests/unit/ tests/e2e/",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24.10.2"
+  }
+}

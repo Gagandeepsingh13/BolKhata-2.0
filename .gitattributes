@@ -1,0 +1,6 @@
+# Normalise line endings so a clone on Windows still builds the Docker image
+# and runs the scripts (CRLF would break nginx.conf and shell lines).
+* text=auto eol=lf
+
+*.png binary
+*.ico binary

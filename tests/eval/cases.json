@@ -1,0 +1,317 @@
+{
+ "roster": [
+  {
+   "id": "m",
+   "name": "महेश",
+   "balance": 500
+  },
+  {
+   "id": "r",
+   "name": "रमेश",
+   "note": "मिस्त्री",
+   "balance": 300
+  },
+  {
+   "id": "s",
+   "name": "Sunil",
+   "balance": 450
+  },
+  {
+   "id": "h",
+   "name": "सुरेश",
+   "balance": 200
+  },
+  {
+   "id": "t",
+   "name": "Sita",
+   "balance": 150
+  }
+ ],
+ "cases": [
+  { "text": "अभी ₹50 मैं इसमें से घटा दो", "intent": "unknown", "customer": null, "amount": 50 },
+  { "text": "इनका 200 जमा कर लो", "intent": "unknown", "customer": null, "amount": 200 },
+  { "text": "चलो फिर 50 उधार", "intent": "unknown", "customer": null, "amount": 50 },
+  {
+   "text": "महेश का ₹50 घटा दो",
+   "intent": "record_payment",
+   "customer": "m",
+   "amount": 50
+  },
+  {
+   "text": "महेश वाला पचास कम कर दो",
+   "intent": "record_payment",
+   "customer": "m",
+   "amount": 50
+  },
+  {
+   "text": "सुनील के खाते से 100 काट दो",
+   "intent": "record_payment",
+   "customer": "s",
+   "amount": 100
+  },
+  {
+   "text": "सुनील से 200 मिल गए",
+   "intent": "record_payment",
+   "customer": "s",
+   "amount": 200
+  },
+  {
+   "text": "अरे भाई सुरेश ने अभी तीन सौ पकड़ा दिए",
+   "intent": "record_payment",
+   "customer": "h",
+   "amount": 300
+  },
+  {
+   "text": "Mahesh paid 120 today",
+   "intent": "record_payment",
+   "customer": "m",
+   "amount": 120
+  },
+  {
+   "text": "सीता आंटी ने ढाई सौ चुका दिए",
+   "intent": "record_payment",
+   "customer": "t",
+   "amount": 250
+  },
+  {
+   "text": "रमेश मिस्त्री ने पाँच सौ जमा कराए",
+   "intent": "record_payment",
+   "customer": "r",
+   "amount": 500
+  },
+  {
+   "text": "महेश का 80 रुपया आ गया",
+   "intent": "record_payment",
+   "customer": "m",
+   "amount": 80
+  },
+  {
+   "text": "sunil se do sau rupay le liye maine",
+   "intent": "record_payment",
+   "customer": "s",
+   "amount": 200
+  },
+  {
+   "text": "सुरेश का हिसाब से 40 कम करना",
+   "intent": "record_payment",
+   "customer": "h",
+   "amount": 40
+  },
+  {
+   "text": "Sita ne online 150 bhej diye",
+   "intent": "record_payment",
+   "customer": "t",
+   "amount": 150
+  },
+  {
+   "text": "महेश को 50 का सामान दे दिया उधार",
+   "intent": "add_credit",
+   "customer": "m",
+   "amount": 50
+  },
+  {
+   "text": "सुनील ने 200 का राशन लिया पैसे बाद में देगा",
+   "intent": "add_credit",
+   "customer": "s",
+   "amount": 200
+  },
+  {
+   "text": "सुरेश 90 रुपये का दूध ले गया",
+   "intent": "add_credit",
+   "customer": "h",
+   "amount": 90
+  },
+  {
+   "text": "रमेश मिस्त्री के खाते में चार सौ चढ़ा दो",
+   "intent": "add_credit",
+   "customer": "r",
+   "amount": 400
+  },
+  {
+   "text": "महेश के नाम पे डेढ़ सौ लिख लो",
+   "intent": "add_credit",
+   "customer": "m",
+   "amount": 150
+  },
+  {
+   "text": "सीता को दो किलो आटा एक सौ बीस रुपये बाकी में",
+   "intent": "add_credit",
+   "customer": "t",
+   "amount": 120
+  },
+  {
+   "text": "put 300 on Sunil's tab",
+   "intent": "add_credit",
+   "customer": "s",
+   "amount": 300
+  },
+  {
+   "text": "सुनील 60 की चीनी उधार ले के गया है",
+   "intent": "add_credit",
+   "customer": "s",
+   "amount": 60
+  },
+  {
+   "text": "Mahesh ke upar 75 aur badha do",
+   "intent": "add_credit",
+   "customer": "m",
+   "amount": 75
+  },
+  {
+   "text": "भैया सुरेश का 45 रुपया खाते में डाल देना उधार",
+   "intent": "add_credit",
+   "customer": "h",
+   "amount": 45
+  },
+  {
+   "text": "sita aunty 35 rupaye ka tel le gayi udhaar pe",
+   "intent": "add_credit",
+   "customer": "t",
+   "amount": 35
+  },
+  {
+   "text": "सुनील ने 500 लिए",
+   "intent": "add_credit",
+   "customer": "s",
+   "amount": 500
+  },
+  {
+   "text": "गोपाल को 100 उधार दे दो",
+   "intent": "add_credit",
+   "customer": "new:गोपाल",
+   "amount": 100
+  },
+  {
+   "text": "Farida didi ne 70 ka saman udhaar liya",
+   "intent": "add_credit",
+   "customer": "new:Farida",
+   "amount": 70
+  },
+  {
+   "text": "महेश को 80 नहीं नहीं 90 रुपये उधार",
+   "intent": "add_credit",
+   "customer": "m",
+   "amount": 90
+  },
+  {
+   "text": "सुनील ने 100 दिए अरे नहीं 150 दिए",
+   "intent": "record_payment",
+   "customer": "s",
+   "amount": 150
+  },
+  {
+   "text": "महेश का कितना हुआ अब तक",
+   "intent": "check_balance",
+   "customer": "m",
+   "amount": null
+  },
+  {
+   "text": "सुनील को कितने पैसे देने हैं",
+   "intent": "check_balance",
+   "customer": "s",
+   "amount": null
+  },
+  {
+   "text": "how much does Sita owe",
+   "intent": "check_balance",
+   "customer": "t",
+   "amount": null
+  },
+  {
+   "text": "सुरेश का खाता दिखाओ",
+   "intent": "check_balance",
+   "customer": "h",
+   "amount": null
+  },
+  {
+   "text": "महेश को याद दिला दो पैसे देने हैं",
+   "intent": "send_reminder",
+   "customer": "m",
+   "amount": null
+  },
+  {
+   "text": "send Sunil a payment reminder on whatsapp",
+   "intent": "send_reminder",
+   "customer": "s",
+   "amount": null
+  },
+  {
+   "text": "आज दुकान का कितना लेन देन हुआ",
+   "intent": "daily_summary",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "aaj ka total batao bhai",
+   "intent": "daily_summary",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "महेश 50",
+   "intent": "unknown",
+   "customer": "m",
+   "amount": 50
+  },
+  {
+   "text": "महेश का 100 रुपया",
+   "intent": "unknown",
+   "customer": "m",
+   "amount": 100
+  },
+  {
+   "text": "सुनील को 500 उधार मत लिखना",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "आज बहुत गर्मी है",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "दो चाय लाना",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "इसका उधार आया",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "महेश को उधार दे दो",
+   "intent": "unknown",
+   "customer": "m",
+   "amount": null
+  },
+  {
+   "text": "500 रुपये उधार",
+   "intent": "unknown",
+   "customer": null,
+   "amount": 500
+  },
+  {
+   "text": "महेश ने 100 और सुनील ने 200 दिए",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "महेश को सौ दो सौ कुछ दे देना कल",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "अगर सुरेश आए तो 300 मांगना",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  }
+ ]
+}

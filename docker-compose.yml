@@ -1,0 +1,20 @@
+# One command:  docker compose up
+# Then open:    http://localhost:3000
+#
+# No environment variables or keys are required. Optional API keys are
+# entered in the app's Settings screen and stay in the browser.
+# Use another port with:  PORT=8080 docker compose up
+
+services:
+  bol-khata:
+    build: .
+    image: bol-khata:local
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

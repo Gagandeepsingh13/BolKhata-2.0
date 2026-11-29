@@ -1,0 +1,152 @@
+{
+ "roster": [
+  {
+   "id": "m",
+   "name": "महेश",
+   "balance": 500
+  },
+  {
+   "id": "r",
+   "name": "रमेश",
+   "note": "मिस्त्री",
+   "balance": 300
+  },
+  {
+   "id": "s",
+   "name": "Sunil",
+   "balance": 450
+  },
+  {
+   "id": "h",
+   "name": "सुरेश",
+   "balance": 200
+  },
+  {
+   "id": "t",
+   "name": "Sita",
+   "balance": 150
+  }
+ ],
+ "cases": [
+  {
+   "text": "महेश आज दो सौ का तेल ले गया पैसे कल देगा",
+   "intent": "add_credit",
+   "customer": "m",
+   "amount": 200
+  },
+  {
+   "text": "सुनील ने पूरे पांच सौ लौटा दिए",
+   "intent": "record_payment",
+   "customer": "s",
+   "amount": 500
+  },
+  {
+   "text": "सुरेश के पैसों में से साठ रुपये कम हो गए, उसने दे दिए",
+   "intent": "record_payment",
+   "customer": "h",
+   "amount": 60
+  },
+  {
+   "text": "सीता के हिसाब में तीस रुपये की ब्रेड जोड़ना",
+   "intent": "add_credit",
+   "customer": "t",
+   "amount": 30
+  },
+  {
+   "text": "भाई रमेश मिस्त्री वाला सौ रुपया जमा कर लो",
+   "intent": "record_payment",
+   "customer": "r",
+   "amount": 100
+  },
+  {
+   "text": "Suresh bhaiya took biscuits worth 25, add it",
+   "intent": "add_credit",
+   "customer": "h",
+   "amount": 25
+  },
+  {
+   "text": "महेश से आज एक सौ दस रुपये वसूल हुए",
+   "intent": "record_payment",
+   "customer": "m",
+   "amount": 110
+  },
+  {
+   "text": "अच्छा सुनो, सुनील को पच्चीस रुपये का नमक दिया है बाद में लेंगे",
+   "intent": "add_credit",
+   "customer": "s",
+   "amount": 25
+  },
+  {
+   "text": "Sita cleared 90 rupees",
+   "intent": "record_payment",
+   "customer": "t",
+   "amount": 90
+  },
+  {
+   "text": "रमेश मिस्त्री पर कितना पैसा चढ़ा हुआ है",
+   "intent": "check_balance",
+   "customer": "r",
+   "amount": null
+  },
+  {
+   "text": "महेश भाई को बोल दो बकाया भर दें, मैसेज कर दो",
+   "intent": "send_reminder",
+   "customer": "m",
+   "amount": null
+  },
+  {
+   "text": "आज शाम तक कितनी वसूली हुई",
+   "intent": "daily_summary",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "सुरेश शायद कल सौ रुपये देगा",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "महेश को क्या दूँ दस या बीस",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "वो लड़का आया था उसको पचास दे दो",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "सुनील का फोन आया था",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "सीता को पाँच सौ का नोट खुल्ला चाहिए",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "हाँ ठीक है रख लो",
+   "intent": "unknown",
+   "customer": null,
+   "amount": null
+  },
+  {
+   "text": "महेश को दो सौ सत्तर रुपये उधार",
+   "intent": "add_credit",
+   "customer": "m",
+   "amount": 270
+  },
+  {
+   "text": "सुनील जमा एक हज़ार दो सौ",
+   "intent": "record_payment",
+   "customer": "s",
+   "amount": 1200
+  }
+ ]
+}
