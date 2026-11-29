@@ -32,7 +32,7 @@ const TYPES = {
 };
 
 // Only the app is served: no tests, scripts or dependencies.
-const BLOCKED = /^\/(node_modules|tests|scripts)(\/|$)/;
+const BLOCKED = /^\/(node_modules|tests|scripts|screenshots)(\/|$)/;
 
 const server = createServer(async (req, res) => {
   try {

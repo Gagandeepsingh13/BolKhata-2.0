@@ -4,6 +4,7 @@
 .git
 node_modules
 tests
+screenshots
 scripts
 nginx
 Dockerfile

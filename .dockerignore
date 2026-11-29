@@ -9,6 +9,7 @@ vercel.json
 .idea
 node_modules
 tests
+screenshots
 scripts
 *.md
 .env
