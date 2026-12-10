@@ -1,33 +1,27 @@
 
 /**
  * BolKhata 2.0
- * Local application service worker.
- * Keeps application assets available offline.
+ * Offline application service worker.
  */
-const VERSION = "bol-khata-v2.0-auth-01";
+
+const VERSION = "bol-khata-v2.0-native-tts-01";
+
 const SHELL = [
+  "./styles/enrollment.css",
+  "./app/enrollment-ui.js",
+  "./lib/biometrics/capture.js",
+  "./lib/biometrics/audio-quality.js",
   "./",
   "./index.html",
   "./manifest.webmanifest",
-"./vendor/gsap.min.js",
-"./app/animations.js",
-"./styles/liquid-glass.css",
-"./app/auth.js",
-"./lib/auth/password.js",
-"./lib/auth/repository.js",
-"./lib/auth/session.js",
-"./lib/auth/permissions.js",
-"./app/auth.js",
-"./lib/auth/password.js",
-"./lib/auth/repository.js",
-"./lib/auth/session.js",
-"./lib/auth/permissions.js",
-"./app/liquid-glass.js",
+
+  "./vendor/gsap.min.js",
 
   "./styles/tokens.css",
   "./styles/app.css",
-"./styles/app.css",
-"./styles/interactive.css",
+  "./styles/interactive.css",
+  "./styles/auth.css",
+  "./styles/users.css",
 
   "./app/main.js",
   "./app/state.js",
@@ -37,6 +31,17 @@ const SHELL = [
   "./app/icons.js",
   "./app/appearance.js",
   "./app/theme-boot.js",
+  "./app/animations.js",
+
+  "./app/auth.js",
+  "./app/auth-ui.js",
+  "./app/users.js",
+  "./app/users-ui.js",
+
+  "./lib/auth/password.js",
+  "./lib/auth/repository.js",
+  "./lib/auth/session.js",
+  "./lib/auth/permissions.js",
 
   "./lib/types.js",
   "./lib/format.js",
@@ -67,39 +72,32 @@ const SHELL = [
   "./icons/icon-512.png"
 ];
 
-/* Install application cache */
-
-self.addEventListener("install", (event) => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches
-      .open(VERSION)
-      .then((cache) => cache.addAll(SHELL))
+    caches.open(VERSION)
+      .then(cache => cache.addAll(SHELL))
       .then(() => self.skipWaiting())
   );
 });
 
-/* Remove previous BolKhata caches */
-
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then((keys) =>
+      .then(keys =>
         Promise.all(
           keys
-            .filter((key) =>
+            .filter(key =>
               key.startsWith("bol-khata-") &&
               key !== VERSION
             )
-            .map((key) => caches.delete(key))
+            .map(key => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
   );
 });
 
-/* Serve application assets with offline fallback */
-
-self.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", event => {
   const request = event.request;
 
   if (request.method !== "GET") return;
@@ -110,20 +108,23 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     fetch(request)
-      .then(async (response) => {
+      .then(async response => {
         if (response.ok) {
           const copy = response.clone();
 
           try {
             const cache = await caches.open(VERSION);
+
             await cache.put(request, copy);
+
           } catch {
-            // Continue if cache storage is unavailable.
+            // Continue if caching is unavailable.
           }
         }
 
         return response;
       })
+
       .catch(async () => {
         const cache = await caches.open(VERSION);
 
@@ -132,17 +133,22 @@ self.addEventListener("fetch", (event) => {
         if (hit) return hit;
 
         if (request.mode === "navigate") {
-          const fallback = await cache.match("./index.html");
+          const fallback = await cache.match(
+            "./index.html"
+          );
 
           if (fallback) return fallback;
         }
 
-        return new Response("Resource unavailable offline", {
-          status: 503,
-          headers: {
-            "Content-Type": "text/plain"
+        return new Response(
+          "Resource unavailable offline",
+          {
+            status: 503,
+            headers: {
+              "Content-Type": "text/plain"
+            }
           }
-        });
+        );
       })
   );
 });

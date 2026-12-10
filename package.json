@@ -17,9 +17,12 @@
     "check": "node scripts/check.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.1.1",
     "puppeteer-core": "^26.1.0"
   },
   "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
     "gsap": "^3.15.1"
   }
 }

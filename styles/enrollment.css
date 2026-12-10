@@ -1,0 +1,155 @@
+
+.bkv-card {
+  text-align: center;
+}
+
+.bkv-orb {
+  width: 112px;
+  height: 112px;
+  margin: 24px auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: radial-gradient(
+    circle at 32% 25%,
+    #b9aaff,
+    #7965ed 40%,
+    #375cc9 75%,
+    #168c82
+  );
+  box-shadow:
+    0 0 28px #7965ed55,
+    0 0 0 9px #7965ed15,
+    0 0 0 18px #7965ed08;
+}
+
+.bkv-orb.bkv-recording {
+  animation: bkv-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bkv-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 24px #7965ed55;
+  }
+
+  50% {
+    transform: scale(1.07);
+    box-shadow: 0 0 38px #7965edaa;
+  }
+}
+
+.bkv-progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin-top: 30px;
+}
+
+.bkv-progress span {
+  height: 5px;
+  border-radius: 8px;
+  background: #30384d;
+}
+
+.bkv-progress span.current {
+  background: #9685ff;
+}
+
+.bkv-progress span.done {
+  background: #53dcb4;
+}
+
+.bkv-count {
+  font-size: 12px;
+  color: #a99bff;
+  margin: 12px 0;
+}
+
+.bkv-phrase {
+  padding: 18px;
+  border: 1px solid #ffffff12;
+  background: #ffffff08;
+  border-radius: 16px;
+  margin: 14px 0;
+}
+
+.bkv-phrase small {
+  color: #a6aec4;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.bkv-phrase p {
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #f5f7ff;
+  margin: 10px 0 0;
+}
+
+.bkv-meter {
+  height: 6px;
+  background: #30384d;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#bkvLevel {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(
+    90deg,
+    #7965ed,
+    #53dcb4
+  );
+  transition: width 80ms linear;
+}
+
+.bkv-status {
+  min-height: 36px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #a6aec4;
+  margin: 12px 0;
+}
+
+.bkv-status.bkv-error {
+  color: #ff9ca7;
+}
+
+.bkv-secondary {
+  display: block;
+  width: 100%;
+  border: 1px solid #ffffff20;
+  background: #ffffff08;
+  border-radius: 12px;
+  color: #d4d9ef;
+  padding: 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.bkv-privacy {
+  font-size: 11px;
+  color: #8993ac;
+  line-height: 1.6;
+  margin: 18px 0 0;
+}
+
+.bkv-card [hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bkv-orb.bkv-recording {
+    animation: none;
+  }
+
+  #bkvLevel {
+    transition: none;
+  }
+}

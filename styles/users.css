@@ -1,0 +1,278 @@
+
+.bku-trigger {
+  position: fixed;
+  top: 8px;
+  right: 132px;
+  z-index: 23;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  background: #192133;
+  color: #e6e9ff;
+  padding: 8px 12px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.bku-trigger[hidden],
+.bku-dialog [hidden] {
+  display: none !important;
+}
+
+.bku-dialog {
+  width: min(640px, calc(100% - 24px));
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #ffffff25;
+  border-radius: 26px;
+  background: #101625;
+  color: #f5f7ff;
+  box-shadow: 0 30px 100px #0008;
+  overflow: auto;
+  font-family: system-ui, sans-serif;
+}
+
+.bku-dialog::backdrop {
+  background: #030610b8;
+  backdrop-filter: blur(8px);
+}
+
+.bku-container {
+  padding: 26px;
+}
+
+.bku-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bku-header h1 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.bku-header p {
+  color: #a6aec4;
+  font-size: 13px;
+  margin: 0 0 20px;
+}
+
+.bku-brand {
+  color: #a99bff;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.bku-close {
+  border: 0;
+  background: #ffffff10;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.bku-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.bku-stats > div {
+  background: #1a2235;
+  border: 1px solid #ffffff10;
+  border-radius: 16px;
+  padding: 15px;
+}
+
+.bku-stats small {
+  color: #a6aec4;
+  font-size: 11px;
+}
+
+.bku-stats strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 8px;
+}
+
+.bku-primary,
+.bku-button {
+  border-radius: 12px;
+  padding: 11px 16px;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bku-primary {
+  border: 0;
+  background: linear-gradient(
+    135deg,
+    #7965ed,
+    #526edb
+  );
+}
+
+.bku-button {
+  border: 1px solid #ffffff20;
+  background: #ffffff0c;
+}
+
+.bku-primary:disabled,
+.bku-button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+#bkuForm {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #1a2235;
+}
+
+#bkuForm h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+#bkuForm label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #c5cbe0;
+  font-size: 12px;
+}
+
+#bkuForm input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ffffff20;
+  background: #090e19;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+}
+
+#bkuForm input:focus {
+  outline: 2px solid #9685ff;
+}
+
+.bku-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bku-user {
+  background: #1a2235;
+  border: 1px solid #ffffff10;
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.bku-user-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bku-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: linear-gradient(
+    135deg,
+    #7965ed,
+    #168c82
+  );
+  font-weight: 700;
+}
+
+.bku-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bku-identity strong,
+.bku-identity small {
+  display: block;
+}
+
+.bku-identity small {
+  margin-top: 4px;
+  color: #a6aec4;
+  font-size: 12px;
+}
+
+.bku-active {
+  color: #65d9a5;
+  font-size: 12px;
+}
+
+.bku-inactive {
+  color: #ff9ca7;
+  font-size: 12px;
+}
+
+.bku-user-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #ffffff12;
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.bku-user-footer small {
+  color: #a6aec4;
+}
+
+.bku-status {
+  color: #65d9a5;
+  font-size: 13px;
+  min-height: 20px;
+}
+
+.bku-error {
+  color: #ff9ca7;
+}
+
+.bku-hint {
+  color: #a6aec4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .bku-container {
+    padding: 16px;
+  }
+
+  .bku-stats {
+    gap: 6px;
+  }
+
+  .bku-stats > div {
+    padding: 10px;
+  }
+
+  .bku-stats strong {
+    font-size: 22px;
+  }
+}

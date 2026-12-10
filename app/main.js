@@ -3,7 +3,8 @@
  * Command understanding is local-only. Browser speech and external sharing
  * remain legacy capabilities pending the offline Android implementation.
  */
-
+import { mountAuthGate } from "./auth-ui.js";
+import { getSession } from "../lib/auth/session.js";
 import {
   initState,
   state,
@@ -504,6 +505,9 @@ function errorView(hintCode, heard = "") {
 /* ---------------- turn handling ---------------- */
 
 async function handleTranscript(text, { source = "text", engine = "text" } = {}) {
+  if (!getSession()) return;
+
+  
   const trimmed = String(text ?? "").trim();
   lastInput = { source, text: trimmed };
   if (!trimmed) {
@@ -1141,6 +1145,9 @@ function startHold() {
 
 /** Automatic mode: one tap starts, a pause (or a second tap) finishes. */
 function micDown() {
+  if (!getSession()) return;
+
+  
   if (state.busy) return;
   if (getSettings().automation !== "auto") {
     startHold();
@@ -1334,6 +1341,9 @@ function capabilityNotice() {
 async function boot() {
   applyAppearance();
   mountIcons();
+
+  await mountAuthGate();
+
   try {
     await initState();
   } catch (err) {

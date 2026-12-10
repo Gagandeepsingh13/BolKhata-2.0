@@ -1,449 +1,201 @@
 
 /* ==================================================
-   BOLKHATA 2.0 — LOCAL INTERACTION ENGINE
+   BOLKHATA 2.0 - LIGHTWEIGHT INTERACTION ENGINE
    ================================================== */
 
-const gsap = globalThis.gsap;
+import {
+  getSession,
+  onSessionChange
+} from "../lib/auth/session.js";
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 );
 
-const wide = window.matchMedia("(min-width: 980px)");
+const wide = window.matchMedia(
+  "(min-width: 980px)"
+);
+
+let initialized = false;
 
 /* ==================================================
-   1. WEBGL LIQUID VOICE ORB
+   1. LIGHTWEIGHT VOICE ORB
    ================================================== */
 
 function initVoiceOrb() {
   const canvas = $("voiceOrbCanvas");
-  const mic = $("mic");
-  const listen = $("listen");
 
-  if (!canvas || !mic || !listen) return;
-
-  const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: true,
-    powerPreference: "low-power"
-  });
-
-  if (!gl) {
-    canvas.hidden = true;
-    return;
-  }
-
-  const vertexSource = `
-    attribute vec2 a_position;
-
-    void main() {
-      gl_Position = vec4(a_position, 0.0, 1.0);
-    }
-  `;
-
-  const fragmentSource = `
-    precision mediump float;
-
-    uniform vec2 u_resolution;
-    uniform float u_time;
-    uniform float u_level;
-    uniform float u_mode;
-
-    void main() {
-
-      vec2 uv = gl_FragCoord.xy / u_resolution;
-
-      vec2 p = uv * 2.0 - 1.0;
-
-      float t = u_time * 0.7;
-
-      float angle = atan(p.y, p.x);
-
-      float radius = length(p);
-
-      float distortion =
-        sin(angle * 5.0 + t * 2.0) * 0.025
-        + sin(angle * 8.0 - t) * 0.018;
-
-      distortion *= 1.0 + u_level * 2.0;
-
-      float edge = 0.64 + distortion;
-
-      float mask =
-        1.0 - smoothstep(edge - 0.012, edge, radius);
-
-      float flow =
-        sin(p.x * 7.0 + p.y * 5.0 + t)
-        + cos(p.y * 8.0 - p.x * 3.0 - t);
-
-      vec3 violet = vec3(0.42, 0.28, 0.95);
-
-      vec3 cyan = vec3(0.18, 0.88, 0.85);
-
-      vec3 blue = vec3(0.10, 0.19, 0.55);
-
-      vec3 mint = vec3(0.35, 1.0, 0.73);
-
-      vec3 color = mix(
-        violet,
-        cyan,
-        smoothstep(-1.5, 1.5, flow)
-      );
-
-      color = mix(
-        color,
-        blue,
-        smoothstep(0.15, 0.8, radius)
-      );
-
-      if (u_mode > 0.5 && u_mode < 1.5) {
-        color = mix(color, mint, 0.35);
-      }
-
-      if (u_mode > 1.5) {
-        color = mix(color, violet, 0.5);
-      }
-
-      float shine = pow(
-        max(
-          0.0,
-          1.0 - length(p - vec2(-0.25, 0.28))
-        ),
-        5.0
-      );
-
-      color += shine * 0.8;
-
-      float ring = exp(
-        -abs(radius - edge) * 28.0
-      );
-
-      float halo = exp(
-        -abs(radius - 0.72) * 9.0
-      ) * 0.18;
-
-      color += ring * 0.28;
-
-      float alpha = max(mask, halo);
-
-      gl_FragColor = vec4(color, alpha);
-    }
-  `;
-
-  function compile(type, source) {
-    const shader = gl.createShader(type);
-
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-
-    if (!gl.getShaderParameter(
-      shader,
-      gl.COMPILE_STATUS
-    )) {
-      console.warn(gl.getShaderInfoLog(shader));
-      gl.deleteShader(shader);
-      return null;
-    }
-
-    return shader;
-  }
-
-  const vertex = compile(
-    gl.VERTEX_SHADER,
-    vertexSource
-  );
-
-  const fragment = compile(
-    gl.FRAGMENT_SHADER,
-    fragmentSource
-  );
-
-  if (!vertex || !fragment) {
-    canvas.hidden = true;
-    return;
-  }
-
-  const program = gl.createProgram();
-
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-
-  if (!gl.getProgramParameter(
-    program,
-    gl.LINK_STATUS
-  )) {
-    canvas.hidden = true;
-    return;
-  }
-
-  gl.useProgram(program);
-
-  const buffer = gl.createBuffer();
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([
-      -1, -1,
-       1, -1,
-      -1,  1,
-       1,  1
-    ]),
-    gl.STATIC_DRAW
-  );
-
-  const position = gl.getAttribLocation(
-    program,
-    "a_position"
-  );
-
-  gl.enableVertexAttribArray(position);
-
-  gl.vertexAttribPointer(
-    position,
-    2,
-    gl.FLOAT,
-    false,
-    0,
-    0
-  );
-
-  const resolution = gl.getUniformLocation(
-    program,
-    "u_resolution"
-  );
-
-  const time = gl.getUniformLocation(
-    program,
-    "u_time"
-  );
-
-  const levelUniform = gl.getUniformLocation(
-    program,
-    "u_level"
-  );
-
-  const modeUniform = gl.getUniformLocation(
-    program,
-    "u_mode"
-  );
-
-  // Limit rendering resolution for lower-end phones.
+  if (!canvas) return;
 
   canvas.width = 256;
   canvas.height = 256;
 
-  gl.viewport(
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
+  canvas.style.pointerEvents = "none";
 
-  gl.uniform2f(
-    resolution,
-    canvas.width,
-    canvas.height
-  );
+  const ctx = canvas.getContext("2d");
 
-  let frame = 0;
-  let lastFrame = 0;
-  let currentLevel = 0;
-  let contextLost = false;
-
-  function render(now) {
-    frame = 0;
-
-    if (
-      document.hidden ||
-      $("screen-home").hidden ||
-      contextLost
-    ) return;
-
-    // Cap animation at approximately 30 FPS.
-
-    if (now - lastFrame >= 33) {
-      lastFrame = now;
-
-      const listening =
-        mic.classList.contains("is-listening");
-
-      const processing =
-        mic.classList.contains("is-processing");
-
-      const level = Number(
-        listen.style.getPropertyValue("--level")
-      ) || 0;
-
-      const targetLevel = listening
-        ? Math.max(0, Math.min(1, level))
-        : 0;
-
-      currentLevel +=
-        (targetLevel - currentLevel) * 0.15;
-
-      const mode = processing
-        ? 2
-        : listening
-          ? 1
-          : 0;
-
-      gl.uniform1f(
-        time,
-        reducedMotion.matches ? 0 : now * 0.001
-      );
-
-      gl.uniform1f(levelUniform, currentLevel);
-
-      gl.uniform1f(modeUniform, mode);
-
-      gl.clearColor(0, 0, 0, 0);
-
-      gl.clear(gl.COLOR_BUFFER_BIT);
-
-      gl.drawArrays(
-        gl.TRIANGLE_STRIP,
-        0,
-        4
-      );
-    }
-
-    if (!reducedMotion.matches) {
-      frame = requestAnimationFrame(render);
-    }
+  if (!ctx) {
+    canvas.hidden = true;
+    return;
   }
 
-  function start() {
-    if (
-      !frame &&
-      !document.hidden &&
-      !$("screen-home").hidden &&
-      !contextLost
-    ) {
-      frame = requestAnimationFrame(render);
-    }
+  function draw() {
+    ctx.clearRect(0, 0, 256, 256);
+
+    const gradient = ctx.createRadialGradient(
+      95, 85, 8,
+      128, 128, 110
+    );
+
+    gradient.addColorStop(0, "#b9b0ff");
+    gradient.addColorStop(0.25, "#7965ed");
+    gradient.addColorStop(0.55, "#4169d8");
+    gradient.addColorStop(0.8, "#218f9c");
+    gradient.addColorStop(1, "#101625");
+
+    ctx.save();
+
+    ctx.shadowColor = "#7965ed";
+    ctx.shadowBlur = 22;
+
+    ctx.beginPath();
+    ctx.arc(128, 128, 84, 0, Math.PI * 2);
+
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(128, 128, 83, 0, Math.PI * 2);
+
+    ctx.strokeStyle = "#a99bff80";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
-  function stop() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-  }
-
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      if (document.hidden) stop();
-      else start();
-    }
-  );
-
-  new MutationObserver(() => {
-    if ($("screen-home").hidden) stop();
-    else start();
-  }).observe($("screen-home"), {
-    attributes: true,
-    attributeFilter: ["hidden"]
-  });
-
-  new MutationObserver(start).observe(mic, {
-    attributes: true,
-    attributeFilter: ["class"]
-  });
-
-  reducedMotion.addEventListener?.(
-    "change",
-    () => {
-      stop();
-      start();
-    }
-  );
-
-  canvas.addEventListener(
-    "webglcontextlost",
-    (event) => {
-      event.preventDefault();
-      contextLost = true;
-      stop();
-      canvas.hidden = true;
-    }
-  );
+  draw();
 
   canvas.classList.add("bk-webgl-ready");
 
-  start();
+  canvas.style.transition =
+    reducedMotion.matches
+      ? "none"
+      : "opacity 180ms ease";
+
+  canvas.setAttribute("aria-hidden", "true");
 }
 
 /* ==================================================
-   2. FUNCTIONAL QUICK ACTION MENU
+   2. QUICK ACTION MENU
    ================================================== */
 
 function initQuickActions() {
   const toggle = $("bkQuickToggle");
   const menu = $("bkQuickMenu");
   const input = $("text");
+  const home = $("screen-home");
 
-  if (!toggle || !menu || !input) return;
+  const status = $("status");
+  const listen = $("listen");
+  const typing = $("typing");
+
+  if (!toggle || !menu || !input || !home) {
+    return;
+  }
 
   let pendingTemplate = null;
 
-  function closeMenu() {
-    toggle.setAttribute(
-      "aria-expanded",
-      "false"
-    );
+  const overlays = [
+    status,
+    listen,
+    typing
+  ].filter(Boolean);
 
-    menu.hidden = true;
+  function isBlocked() {
+    return !getSession() ||
+      overlays.some(node => !node.hidden) ||
+      document.querySelector("dialog[open]") !== null;
+  }
+
+  function closeMenu() {
+    if (!menu.hidden) {
+      menu.hidden = true;
+    }
+
+    if (
+      toggle.getAttribute("aria-expanded") !== "false"
+    ) {
+      toggle.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+    }
   }
 
   function openMenu() {
+    if (isBlocked()) return;
+
     menu.hidden = false;
 
     toggle.setAttribute(
       "aria-expanded",
       "true"
     );
+  }
 
-    if (gsap && !reducedMotion.matches) {
-      gsap.fromTo(
-        menu.querySelectorAll("button"),
-        {
-          opacity: 0,
-          scale: 0.3,
-          x: 45,
-          y: 70
-        },
-        {
-          opacity: 1,
-          scale: 1,
-          x: 0,
-          y: 0,
-          duration: 0.45,
-          stagger: 0.055,
-          ease: "back.out(1.7)",
-          clearProps: "transform,opacity"
-        }
-      );
+  function syncVisibility() {
+    const blocked =
+      !getSession() ||
+      overlays.some(node => !node.hidden);
+
+    if (toggle.hidden !== blocked) {
+      toggle.hidden = blocked;
+    }
+
+    if (blocked) {
+      closeMenu();
     }
   }
 
-  toggle.addEventListener("click", () => {
-    if (menu.hidden) openMenu();
-    else closeMenu();
+  toggle.addEventListener("click", event => {
+    event.preventDefault();
+
+    if (isBlocked()) {
+      closeMenu();
+      return;
+    }
+
+    if (menu.hidden) {
+      openMenu();
+    } else {
+      closeMenu();
+    }
   });
+
+  const templates = {
+    credit: " ko  rupaye udhaar diya",
+    payment: " ne  rupaye jama kiye",
+    balance: " ka balance batao"
+  };
 
   function fillTemplate() {
     if (!pendingTemplate) return;
 
-    if ($("screen-home").hidden) return;
+    if (!getSession()) {
+      pendingTemplate = null;
+      return;
+    }
+
+    if (home.hidden) return;
 
     const value = pendingTemplate;
+
     pendingTemplate = null;
 
-    if (!wide.matches && $("typing").hidden) {
+    if (!wide.matches && typing?.hidden) {
       document.querySelector(
         '#nav [data-nav="type"]'
       )?.click();
@@ -453,46 +205,42 @@ function initQuickActions() {
 
     input.focus();
 
-    input.setSelectionRange(
-      input.value.length,
-      input.value.length
-    );
-
-    input.scrollIntoView({
-      block: "nearest",
-      behavior: reducedMotion.matches
-        ? "instant"
-        : "smooth"
-    });
+    try {
+      input.setSelectionRange(0, 0);
+    } catch {
+      // Selection may not be supported.
+    }
   }
 
-  const templates = {
-    credit: " ko  rupaye udhaar diya",
-    payment: " ne  rupaye jama kiye",
-    balance: " ka balance batao"
-  };
-
-  menu.addEventListener("click", (event) => {
+  menu.addEventListener("click", event => {
     const button = event.target.closest(
       "[data-quick]"
     );
 
     if (!button) return;
 
+    if (!getSession()) {
+      closeMenu();
+      return;
+    }
+
     const action = button.dataset.quick;
 
     closeMenu();
 
     if (action === "reports") {
+      pendingTemplate = null;
       location.hash = "#reports";
       return;
     }
 
-    if (!templates[action]) return;
+    if (!Object.hasOwn(templates, action)) {
+      return;
+    }
 
     pendingTemplate = templates[action];
 
-    if ($("screen-home").hidden) {
+    if (home.hidden) {
       location.hash = "#home";
     } else {
       fillTemplate();
@@ -501,10 +249,11 @@ function initQuickActions() {
 
   window.addEventListener("hashchange", () => {
     closeMenu();
+
     requestAnimationFrame(fillTemplate);
   });
 
-  document.addEventListener("click", (event) => {
+  document.addEventListener("click", event => {
     if (
       !menu.hidden &&
       !menu.contains(event.target) &&
@@ -514,43 +263,60 @@ function initQuickActions() {
     }
   });
 
-  document.addEventListener("keydown", (event) => {
+  document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeMenu();
     }
   });
 
-  // Keep quick actions away from transaction decisions.
+  /*
+   * Observe only the three transaction overlays.
+   * Never observe the entire document body.
+   *
+   * The callback modifies toggle/menu, which are
+   * deliberately outside the observed elements.
+   */
 
-  new MutationObserver(() => {
-    const blocked =
-      !$("status").hidden ||
-      !$("listen").hidden ||
-      !$("typing").hidden;
+  const observer = new MutationObserver(
+    syncVisibility
+  );
 
-    toggle.hidden = blocked;
+  for (const overlay of overlays) {
+    observer.observe(overlay, {
+      attributes: true,
+      attributeFilter: ["hidden"]
+    });
+  }
 
-    if (blocked) closeMenu();
+  onSessionChange(session => {
+    if (!session) {
+      pendingTemplate = null;
+      closeMenu();
+    }
 
-  }).observe(document.body, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["hidden"]
+    syncVisibility();
   });
+
+  closeMenu();
+
+  syncVisibility();
 }
 
 /* ==================================================
-   3. MICROPHONE-REACTIVE WORKSPACE
+   3. LIGHTWEIGHT MICROPHONE FEEDBACK
    ================================================== */
 
 function initVoiceFeedback() {
   const mic = $("mic");
   const listen = $("listen");
+
   const workspace = document.querySelector(
     ".bk-voice-workspace"
   );
 
-  if (!mic || !listen || !workspace) return;
+  if (!mic || !listen || !workspace) {
+    return;
+  }
 
   const indicator = workspace.querySelector(
     ".bk-engine-indicator"
@@ -560,7 +326,11 @@ function initVoiceFeedback() {
     ".bk-voice-wave i"
   );
 
+  let scheduled = false;
+
   function update() {
+    scheduled = false;
+
     const listening =
       mic.classList.contains("is-listening");
 
@@ -597,22 +367,43 @@ function initVoiceFeedback() {
 
     bars.forEach((bar, index) => {
       const variation =
-        0.35 + Math.abs(Math.sin(index * 1.8)) * 0.65;
+        0.35 +
+        Math.abs(Math.sin(index * 1.8)) * 0.65;
 
       const height = ready
-        ? 6 + level * variation * 34
+        ? 6 + level * variation * 24
         : 6;
 
-      bar.style.height = `${height}px`;
+      const value = `${Math.round(height)}px`;
+
+      if (bar.style.height !== value) {
+        bar.style.height = value;
+      }
     });
   }
 
-  new MutationObserver(update).observe(mic, {
+  function scheduleUpdate() {
+    if (scheduled) return;
+
+    scheduled = true;
+
+    requestAnimationFrame(update);
+  }
+
+  const micObserver = new MutationObserver(
+    scheduleUpdate
+  );
+
+  micObserver.observe(mic, {
     attributes: true,
     attributeFilter: ["class"]
   });
 
-  new MutationObserver(update).observe(listen, {
+  const levelObserver = new MutationObserver(
+    scheduleUpdate
+  );
+
+  levelObserver.observe(listen, {
     attributes: true,
     attributeFilter: ["style"]
   });
@@ -621,71 +412,86 @@ function initVoiceFeedback() {
 }
 
 /* ==================================================
-   4. GSAP SCREEN TRANSITIONS
+   4. SAFE SCREEN TRANSITIONS
    ================================================== */
 
 function initTransitions() {
-  if (!gsap || reducedMotion.matches) return;
+  let previousScreen = null;
+  let animation = null;
 
-  const screens = document.querySelectorAll(
-    ".screen"
-  );
+  function transition() {
+    if (reducedMotion.matches) return;
 
-  screens.forEach((screen) => {
+    if (!getSession()) return;
 
-    new MutationObserver(() => {
-      if (screen.hidden) return;
+    const screen = Array.from(
+      document.querySelectorAll(".screen")
+    ).find(node => !node.hidden);
 
-      gsap.fromTo(
-        screen,
+    if (!screen || screen === previousScreen) {
+      return;
+    }
+
+    previousScreen = screen;
+
+    if (animation) {
+      animation.cancel();
+      animation = null;
+    }
+
+    if (typeof screen.animate !== "function") {
+      return;
+    }
+
+    animation = screen.animate(
+      [
         {
-          opacity: 0,
-          y: 12
+          opacity: 0.65,
+          transform: "translateY(5px)"
         },
         {
           opacity: 1,
-          y: 0,
-          duration: 0.32,
-          ease: "power2.out",
-          clearProps: "transform,opacity"
+          transform: "translateY(0)"
         }
-      );
+      ],
+      {
+        duration: 160,
+        easing: "ease-out",
+        fill: "none"
+      }
+    );
+  }
 
-    }).observe(screen, {
-      attributes: true,
-      attributeFilter: ["hidden"]
-    });
+  window.addEventListener("hashchange", () => {
+    requestAnimationFrame(transition);
   });
 
-  gsap.fromTo(
-    ".bk-welcome, .bk-bento, .bk-voice-workspace, .bk-customer-workspace",
-    {
-      opacity: 0,
-      y: 18
-    },
-    {
-      opacity: 1,
-      y: 0,
-      duration: 0.55,
-      stagger: 0.09,
-      ease: "power3.out",
-      clearProps: "transform,opacity"
+  onSessionChange(session => {
+    if (!session) {
+      animation?.cancel();
+
+      animation = null;
+      previousScreen = null;
     }
-  );
+  });
 }
 
 /* ==================================================
-   5. INITIALIZE
+   5. INITIALIZE ONCE
    ================================================== */
 
 function init() {
+  if (initialized) return;
+
+  initialized = true;
+
   initVoiceOrb();
   initQuickActions();
   initVoiceFeedback();
   initTransitions();
 
   console.info(
-    "BolKhata 2.0: Local interaction engine initialized."
+    "BolKhata 2.0: Lightweight interaction engine initialized."
   );
 }
 
