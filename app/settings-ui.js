@@ -146,16 +146,11 @@ function rootPage() {
   const L = lang();
   const mode = voiceMode();
   const look = loadAppearance();
-  const modeName = t({ free: "set.modeFree", smart: "set.modeSmart", custom: "set.modeCustom" }[mode], L);
+  const modeName = "Local Smart Engine";
   const language = L === "en" ? "English" : "हिन्दी + English";
   const automation = t(`auto.${settings.automation}`, L);
   return `
-    ${
-      mode === "free"
-        ? `<a class="hero hero--link" href="#settings/voice" data-page="voice">${icon("ai")}
-             <span class="row-main"><b>${t("set.smartTitle", L)}</b><span>${t("set.smartSub", L)}</span></span>${icon("next")}</a>`
-        : ""
-    }
+   
     <h2 class="sec">${t("set.app", L)}</h2>
     <ul class="list">
       ${navRow("voice", "awaaz", t("set.voiceRow", L), modeName)}
@@ -210,35 +205,29 @@ function engineChoices(name, list, selected, labelKey) {
 
 function voicePage() {
   const L = lang();
-  const mode = chosenMode || voiceMode();
-  const pick = smartPick();
-  const provider = getProvider(pick);
 
-  const smartBody = `
-    <div class="seg" role="group">
-      ${cloudProviders()
-        .map((p) => `<button type="button" class="${p.id === pick ? "on" : ""}" data-smart="${p.id}">${esc(p.id === "gemini" ? "Gemini" : p.label)}</button>`)
-        .join("")}
-    </div>
-    ${providerCard(provider, { title: false })}`;
-
-  const customBody = `
-    <h3 class="sec">${t("set.voice", L)}</h3>
-    <div class="choices">${engineChoices("stt", providersWith("stt"), settings.stt, "sttLabel")}</div>
-    <h3 class="sec">${t("set.ai", L)}</h3>
-    <p class="hint">${t("set.aiHelp", L)}</p>
-    <div class="choices">
-      <label class="choice-row"><input type="radio" name="intent" value="off" ${settings.intent === "off" ? "checked" : ""} /><span>${t("set.off", L)}</span></label>
-      ${engineChoices("intent", providersWith("intent"), settings.intent, "intentLabel")}
-    </div>
-    <h3 class="sec">${t("set.keys", L)}</h3>
-    ${cloudProviders().map((p) => providerCard(p)).join("")}`;
+  const hindi = L !== "en";
 
   return `
-    ${modeCard("free", mode === "free", "mic", t("set.modeFree", L), t("set.modeFreeSub", L))}
-    ${modeCard("smart", mode === "smart", "ai", `${t("set.modeSmart", L)} <em class="tag">${t("set.best", L)}</em>`, t("set.modeSmartSub", L), smartBody)}
-    ${modeCard("custom", mode === "custom", "settings", t("set.modeCustom", L), t("set.modeCustomSub", L), customBody)}
-    <p class="hint hint--icon">${icon("safe")}<span>${tf("set.smartPrivacy", { provider: provider.id === "gemini" ? "Google" : provider.label }, L)}</span></p>`;
+    <div class="panel">
+      <h2>${hindi ? "स्थानीय स्मार्ट इंजन" : "Local Smart Engine"}</h2>
+
+      <p>
+        ${hindi
+          ? "लेन-देन और हिसाब आपके डिवाइस पर प्रोसेस होते हैं।"
+          : "Transactions and ledger commands are processed on your device."}
+      </p>
+
+      <p>✓ Local command processing</p>
+      <p>✓ Hindi and Hinglish support</p>
+      <p>✓ No API key required</p>
+      <p>✓ No external LLM required</p>
+
+      <p class="hint">
+        Browser voice recognition may require internet.
+        Offline voice recognition is under development.
+      </p>
+    </div>`;
 }
 
 function automationPage() {

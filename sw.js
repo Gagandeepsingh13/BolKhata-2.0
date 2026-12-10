@@ -7,9 +7,7 @@
  *   and never intercepted.
  *
  * Bump VERSION on every release; old caches are deleted on activate.
- */
-
-const VERSION = "bol-khata-v2.1.1";
+ */const VERSION = "bol-khata-v2.0-local-dev-01";
 
 const SHELL = [
   "./",
@@ -38,6 +36,8 @@ const SHELL = [
   "./lib/intent/replies.js",
   "./lib/intent/resolve.js",
   "./lib/intent/understand.js",
+"./lib/intent/understand.js",
+"./lib/intent/sanitize.js",
   "./lib/intent/validate.js",
   "./lib/speech/numerals.js",
   "./lib/speech/phrases.js",
