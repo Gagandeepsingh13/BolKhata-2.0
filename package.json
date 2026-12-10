@@ -11,7 +11,7 @@
     "start": "node scripts/serve.mjs",
     "eval": "node scripts/eval.mjs",
     "serve": "node scripts/serve.mjs",
-    "test": "node --test tests/unit/",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node --test tests/e2e/",
     "test:all": "node --test tests/unit/ tests/e2e/",
     "check": "node scripts/check.mjs"
