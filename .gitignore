@@ -99,3 +99,17 @@ test("Session creation and logout", () => {
 
   assert.equal(isAuthenticated(), false);
 });
+# Node.js dependencies
+node_modules/
+
+# Temporary development files
+bolkhata-auth-ui-source.txt
+bolkhata-db-source.txt
+bolkhata-current-ui.txt
+frontend-source.txt
+backup-ui-*/
+
+# Local environment files
+.env
+.env.local
+.env.*.local

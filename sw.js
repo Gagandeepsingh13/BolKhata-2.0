@@ -17,6 +17,11 @@ const SHELL = [
 "./lib/auth/repository.js",
 "./lib/auth/session.js",
 "./lib/auth/permissions.js",
+"./app/auth.js",
+"./lib/auth/password.js",
+"./lib/auth/repository.js",
+"./lib/auth/session.js",
+"./lib/auth/permissions.js",
 "./app/liquid-glass.js",
 
   "./styles/tokens.css",
