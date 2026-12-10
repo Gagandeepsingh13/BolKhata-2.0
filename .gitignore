@@ -1,20 +1,101 @@
-# Secrets — never commit real keys. Keys are entered in the app's Settings.
-.env
-.env.*
-!.env.example
 
-# Dependencies and tooling output
-node_modules/
-coverage/
-test-results/
-.cache/
+import test from "node:test";
+import assert from "node:assert/strict";
 
-# Deployment tool output
-.vercel
+import {
+  hashPassword,
+  verifyPassword,
+  validatePassword
+} from "../../lib/auth/password.js";
 
-# Editor / OS noise
-.vscode/
-.idea/
-*.swp
-.DS_Store
-Thumbs.db
+import {
+  startSession,
+  endSession,
+  getSession,
+  isAuthenticated
+} from "../../lib/auth/session.js";
+
+import {
+  hasPermission
+} from "../../lib/auth/permissions.js";
+
+test("Reject short passwords", () => {
+  assert.ok(validatePassword("123"));
+});
+
+test("Accept valid password length", () => {
+  assert.equal(
+    validatePassword("TestPassword123"),
+    null
+  );
+});
+
+test("Hash and verify password", async () => {
+  const password = "TestPassword123";
+  const record = await hashPassword(password);
+
+  assert.notEqual(record.hash, password);
+
+  assert.equal(
+    await verifyPassword(password, record),
+    true
+  );
+
+  assert.equal(
+    await verifyPassword("WrongPassword", record),
+    false
+  );
+});
+
+test("Passwords use independent random salts", async () => {
+  const first = await hashPassword("TestPassword123");
+  const second = await hashPassword("TestPassword123");
+
+  assert.notEqual(first.salt, second.salt);
+  assert.notEqual(first.hash, second.hash);
+});
+
+test("Reject malformed password record", async () => {
+  assert.equal(
+    await verifyPassword("TestPassword123", {}),
+    false
+  );
+});
+
+test("Owner permissions", () => {
+  assert.equal(
+    hasPermission("owner", "users.manage"),
+    true
+  );
+});
+
+test("Operator cannot manage users", () => {
+  assert.equal(
+    hasPermission("operator", "users.manage"),
+    false
+  );
+});
+
+test("Unknown role is denied", () => {
+  assert.equal(
+    hasPermission("unknown", "ledger.write"),
+    false
+  );
+});
+
+test("Session creation and logout", () => {
+  startSession({
+    id: "test-user",
+    username: "testowner",
+    fullName: "Test Owner",
+    businessName: "Test Business",
+    role: "owner"
+  });
+
+  assert.equal(isAuthenticated(), true);
+  assert.equal(getSession().role, "owner");
+
+  endSession();
+
+  assert.equal(isAuthenticated(), false);
+});

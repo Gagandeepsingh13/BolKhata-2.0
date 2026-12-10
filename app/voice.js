@@ -1,22 +1,12 @@
 /**
- * Voice controller: one hold-to-speak gesture, two kinds of engine.
- *
- *  - "stream" engine (browser SpeechRecognition): interim text while held,
- *    final text on release. Keyless.
- *  - "record" engines (Groq / Gemini / OpenAI with the user's own key):
- *    record while held, upload on release, get text back.
- *
- * Every session has a token. Anything that arrives for an old token (a late
- * `onend` after a discarded tap, a transcription that returns after the app
- * was backgrounded) is ignored, so a session ends exactly once.
+ * Browser speech controller, without application-managed cloud providers.
+ * Browser SpeechRecognition may use a network service; offline ASR and
+ * speaker verification are not implemented here yet.
  */
 
 import { speechSupport, createRecognizer } from "../lib/speech/recognize.js";
-import { recorderSupport, startRecording, toWav } from "../lib/speech/recorder.js";
-import { resolveSttProvider } from "../lib/providers/index.js";
-import { transcriptionPrompt } from "../lib/providers/prompts.js";
-import { ProviderError } from "../lib/providers/http.js";
-import { getKey, getModel } from "../lib/settings.js";
+
+const BROWSER = Object.freeze({ id: "browser", label: "Browser voice", audioFormat: "stream" });
 
 export const MIN_PRESS_MS = 300;
 export const MAX_HOLD_MS = 45000;
@@ -40,31 +30,22 @@ export const STOP_TIMEOUT_MS = 3000;
  */
 export function createVoiceController(hooks) {
   let token = 0;
-  let session = null; // { token, engine, mode, startedAt, ready, recognizer?, recording?, timer }
+  let session = null; // { token, engine, mode, startedAt, ready, recognizer?, timer }
   let micGranted = false;
   let checkingPermission = false;
+  let permissionGeneration = 0;
   let heldDown = false;
 
   function engineInfo() {
-    const settings = hooks.getSettings();
-    const { provider, fallbackFrom } = resolveSttProvider(settings);
     const speech = speechSupport();
-    const rec = recorderSupport();
-    const secure = speech.secure && rec.secure;
-
-    let available;
-    let reason = null;
-    if (!secure) {
-      available = false;
-      reason = "insecure";
-    } else if (provider.audioFormat === "stream") {
-      available = speech.available;
-      if (!available) reason = "unsupported";
-    } else {
-      available = rec.available;
-      if (!available) reason = "unsupported";
-    }
-    return { provider, fallbackFrom, available, reason, settings };
+    const available = speech.secure && speech.available;
+    return {
+      provider: BROWSER,
+      fallbackFrom: null,
+      available,
+      reason: !speech.secure ? "insecure" : !available ? "unsupported" : null,
+      settings: hooks.getSettings(),
+    };
   }
 
   function setIdle() {
@@ -99,8 +80,8 @@ export function createVoiceController(hooks) {
       onFinal: (text) => {
         if (!isCurrent(t)) return;
         gotFinal = true;
-        recognizer.abort();
         setIdle();
+        recognizer.abort();
         hooks.onTranscript(text, { engine: "browser" });
       },
       onError: (code) => {
@@ -111,13 +92,13 @@ export function createVoiceController(hooks) {
         hooks.onError(code, { engine: "browser" });
       },
       onEnd: ({ lastText }) => {
-        if (!isCurrent(t)) return; // discarded tap, cancel, or already finished
+        if (!isCurrent(t)) return; // discarded tap, cancel, or already finished      
         const ready = session.ready;
         setIdle();
         if (gotFinal || hadError) return;
-        // Chrome sometimes ends after stop() without finalising words it showed.
+        // Chrome sometimes ends after stop() without finalising words it showed.     
         if (lastText) hooks.onTranscript(lastText, { engine: "browser" });
-        else hooks.onError(ready ? "no-speech" : "too-early", { engine: "browser" });
+        else hooks.onError(ready ? "no-speech" : "too-early", { engine: "browser" }); 
       },
     });
     if (!recognizer) {
@@ -132,7 +113,7 @@ export function createVoiceController(hooks) {
 
   /**
    * Make sure the microphone permission is settled *before* a hold starts.
-   * Otherwise the browser's permission prompt opens while the button is held,
+   * Otherwise the browser's permission prompt opens while the button is held,        
    * the user lets go to click Allow, and the turn ends as "nothing heard".
    * @returns {Promise<"granted"|"prompted"|"denied">}
    */
@@ -140,7 +121,7 @@ export function createVoiceController(hooks) {
     if (micGranted) return "granted";
     let state = "prompt";
     try {
-      const status = await navigator.permissions?.query({ name: "microphone" });
+      const status = await navigator.permissions?.query({ name: "microphone" });      
       if (status) state = status.state;
     } catch {
       /* Permissions API missing (Safari/Firefox): fall through to asking */
@@ -151,85 +132,12 @@ export function createVoiceController(hooks) {
     }
     if (state === "denied") return "denied";
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });      
       stream.getTracks().forEach((track) => track.stop());
       micGranted = true;
       return "prompted";
     } catch (err) {
       return err?.name === "NotFoundError" ? "nomic" : "denied";
-    }
-  }
-
-  /* ---------- cloud (record) engines ---------- */
-
-  async function startRecord(t, mode, info) {
-    let recording;
-    try {
-      recording = await startRecording({
-        onLevel: (level) => isCurrent(t) && hooks.onLevel?.(level),
-        onSilence: mode === "tap" ? () => isCurrent(t) && finishRecord(t, info) : undefined,
-      });
-    } catch (err) {
-      if (!isCurrent(t)) return;
-      setIdle();
-      const name = err?.name || "";
-      hooks.onError(
-        name === "NotAllowedError" || name === "SecurityError"
-          ? "not-allowed"
-          : name === "NotFoundError" || name === "OverconstrainedError"
-            ? "audio-capture"
-            : "start-failed",
-        { engine: info.provider.id }
-      );
-      return;
-    }
-    if (!isCurrent(t)) {
-      // Released (or backgrounded) while the permission prompt was open.
-      recording.cancel();
-      return;
-    }
-    session.recording = recording;
-    session.ready = true;
-    hooks.onReady?.();
-    session.timer = setTimeout(() => finishRecord(t, info), mode === "tap" ? MAX_TAP_MS : MAX_HOLD_MS);
-  }
-
-  async function finishRecord(t, info) {
-    if (!isCurrent(t) || !session.recording || session.uploading) return;
-    session.uploading = true;
-    clearTimeout(session.timer);
-    hooks.onLevel?.(0);
-    hooks.onState("processing");
-
-    const { provider, settings } = info;
-    try {
-      const raw = await session.recording.stop();
-      if (!isCurrent(t)) return;
-      if (raw.size < 1200) {
-        setIdle();
-        hooks.onError("no-speech", { engine: provider.id });
-        return;
-      }
-      const audio = provider.audioFormat === "wav" ? await toWav(raw) : raw;
-      if (!isCurrent(t)) return;
-      const { text } = await provider.transcribe(audio, {
-        key: getKey(settings, provider.id),
-        model: getModel(settings, provider, "stt"),
-        prompt: transcriptionPrompt(hooks.getNames()),
-        language: hooks.getLang?.() === "en" ? "en" : "hi",
-      });
-      if (!isCurrent(t)) return;
-      setIdle();
-      if (!text) hooks.onError("no-speech", { engine: provider.id });
-      else hooks.onTranscript(text, { engine: provider.id });
-    } catch (err) {
-      if (!isCurrent(t)) return;
-      setIdle();
-      if (err instanceof ProviderError) {
-        hooks.onError("provider", { engine: provider.id, provider, code: err.code, detail: err.detail });
-      } else {
-        hooks.onError("provider", { engine: provider.id, provider, code: "bad_response", detail: String(err?.message || err) });
-      }
     }
   }
 
@@ -239,15 +147,17 @@ export function createVoiceController(hooks) {
     if (session || checkingPermission) return false;
     const info = engineInfo();
     if (!info.available) {
-      hooks.onError(info.reason || "unsupported", { engine: info.provider.id });
+      hooks.onError(info.reason || "unsupported", { engine: info.provider.id });      
       return false;
     }
 
-    if (info.provider.audioFormat === "stream" && !micGranted) {
+    if (!micGranted) {
       // Settle permission first; the user starts the real hold afterwards.
       checkingPermission = true;
+      const generation = permissionGeneration;
       ensureMicPermission().then((result) => {
         checkingPermission = false;
+        if (generation !== permissionGeneration) return;
         if (result === "granted") {
           // Already allowed (e.g. on a previous visit): start right away if still held.
           if (heldDown || mode === "tap") begin(mode);
@@ -266,22 +176,24 @@ export function createVoiceController(hooks) {
     const t = token;
     session = { token: t, engine: info.provider.id, mode, startedAt: Date.now(), timer: null, ready: false };
     hooks.onState("listening");
-    if (info.provider.audioFormat === "stream") startStream(t, mode);
-    else startRecord(t, mode, info);
+    startStream(t, mode);
     return true;
   }
 
   /** Discard the current session without submitting anything. */
   function cancel() {
+    heldDown = false;
+    permissionGeneration += 1;
     if (!session) return;
     const s = session;
+    session = null;
+    clearTimeout(s.timer);
     token += 1; // invalidate late callbacks
     try {
       s.recognizer?.abort();
     } catch {
       /* ignore */
     }
-    s.recording?.cancel();
     setIdle();
   }
 
@@ -317,12 +229,9 @@ export function createVoiceController(hooks) {
         setTimeout(() => {
           if (!isCurrent(t)) return;
           recognizer.stop();
-          // If the browser never reports the end, force it so words are not stuck.
-          setTimeout(() => isCurrent(t) && recognizer.abort(), STOP_TIMEOUT_MS);
+          // If the browser never reports the end, force it so words are not stuck.   
+          setTimeout(() => isCurrent(t) && recognizer.abort(), STOP_TIMEOUT_MS);      
         }, RELEASE_TAIL_MS);
-      } else if (session.recording) {
-        session.releasing = true;
-        setTimeout(() => finishRecord(t, engineInfo()), RELEASE_TAIL_MS / 2);
       } else {
         cancel(); // released before the mic opened
       }
@@ -331,7 +240,6 @@ export function createVoiceController(hooks) {
     finish() {
       if (!session) return;
       if (session.recognizer) session.recognizer.stop();
-      else if (session.recording) finishRecord(session.token, engineInfo());
       else cancel();
     },
     /** "Try again" and tap-to-talk: listen once without holding; stops on silence. */

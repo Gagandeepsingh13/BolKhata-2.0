@@ -1,7 +1,7 @@
 /**
- * App wiring: voice in -> resolver (+ optional AI) -> ledger -> spoken reply
- * -> screens and sheets. No framework and no build step. The only network
- * calls are the ones the shopkeeper opts into with their own API key.
+ * App wiring: voice or typed input -> local resolver -> ledger -> replies.
+ * Command understanding is local-only. Browser speech and external sharing
+ * remain legacy capabilities pending the offline Android implementation.
  */
 
 import {
@@ -32,9 +32,7 @@ import { reportText, duesText, statementText, periodTxns, totals, whatsappLink, 
 import { initVoices, speak, cancelSpeech } from "../lib/speech/speak.js";
 import { formatRupees, formatToday, escapeHtml } from "../lib/format.js";
 import { exportLedger, importLedger } from "../lib/db/repository.js";
-import { intentProviderChain } from "../lib/providers/index.js";
 import { understand, answerDraft, draftComplete, intentFor } from "../lib/intent/understand.js";
-import { getKey, getModel } from "../lib/settings.js";
 import { customerListHtml, sortChipsHtml, reportsHtml, customerScreenHtml, sheetHtml, money } from "./ui.js";
 import { createVoiceController } from "./voice.js";
 import { initSettingsUI, renderSettings, getSettings, settingsTitleKey, SETTINGS_PAGES } from "./settings-ui.js";
@@ -44,12 +42,6 @@ import { applyAppearance, watchSystemMode } from "./appearance.js";
 /** Credits at or above this are held until the shopkeeper taps Confirm. */
 export const HIGH_VALUE_CREDIT = 1000;
 
-/** Refusals that stand; the AI is not consulted. */
-const AI_SKIP_HINTS = new Set(["two_customers", "total_mismatch", "invalid_amount", "empty"]);
-/** A spoken turn must stay quick: past this, fall back to the next engine. */
-const AI_TIMEOUT_MS = 6000;
-/** Failures where another provider is worth trying. */
-const AI_RETRY_CODES = new Set(["quota", "server", "timeout", "network", "model", "bad_response", "bad_key"]);
 /** Sheets that hold a decision: tapping outside must not lose them. */
 const DECISIONS = new Set(["held", "clarify", "ask"]);
 const WIDE = "(min-width: 980px)";
@@ -307,13 +299,12 @@ function renderHome() {
   els.todayPay.textContent = formatRupees(today.jama);
 
   const settings = getSettings();
-  const [ai] = intentProviderChain(settings);
   const { provider } = voice.engineInfo();
   const line = (code) => {
     const engine = provider.id === "browser" ? t("engine.browser", code) : provider.sttLabel || provider.label;
     return [
       tf("app.engine", { engine }, code),
-      ai ? tf("app.aiEngine", { provider: ai.label }, code) : t("app.aiOffLabel", code),
+      code === "en" ? "Local Smart Engine" : "स्थानीय स्मार्ट इंजन",
       t(`auto.${settings.automation}`, code),
     ].join(" · ");
   };
@@ -354,8 +345,15 @@ function renderSheets() {
   els.status.innerHTML = sheetHtml(view && automatic ? { ...view, voiceHint: DECISIONS.has(view.type) } : view, state.lang);
   els.status.hidden = !view;
   const wide = window.matchMedia(WIDE).matches;
-  // Typing may sit above an open question, so the answer can be typed.
-  els.typing.hidden = !typingOpen || wide;
+if (typingOpen) {
+  els.typeSlot.append(els.textform);
+} else if (wide) {
+  els.deskTalk.append(els.textform);
+} else {
+  els.typeSlot.append(els.textform);
+}
+
+els.typing.hidden = !typingOpen;
   els.veil.hidden = !view && els.typing.hidden;
 }
 
@@ -540,9 +538,7 @@ async function handleTranscript(text, { source = "text", engine = "text" } = {})
     }
 
     const rules = resolveTurn(trimmed, roster());
-    // Deliberate refusals need no AI opinion.
-    const reading = AI_SKIP_HINTS.has(rules.hint) ? { ai: null } : await askAi(trimmed);
-    const decision = understand({ transcript: trimmed, roster: roster(), rules, ai: reading.ai });
+    const decision = understand({ transcript: trimmed, roster: roster(), rules, ai: null });
 
     if (decision.kind === "ask") {
       if (state.held) speakText(say("heldLost"));
@@ -558,9 +554,6 @@ async function handleTranscript(text, { source = "text", engine = "text" } = {})
       state.lastResult = result;
       await routeResult(result);
     }
-    if (reading.failed) {
-      showNotice({ titleKey: "app.aiTag", bodyKey: "app.aiFailed", vars: { provider: reading.failed }, settings: true });
-    }
   } catch (err) {
     console.error("turn failed", err);
     setView(errorView("resolver_error"));
@@ -569,34 +562,6 @@ async function handleTranscript(text, { source = "text", engine = "text" } = {})
     els.interim.textContent = "";
     render();
   }
-}
-
-/**
- * Ask the configured AI what the sentence means, trying the next saved key if
- * a provider is busy. Never throws: no answer simply means "rules only".
- */
-async function askAi(transcript) {
-  const settings = getSettings();
-  const chain = intentProviderChain(settings);
-  if (!chain.length || !navigator.onLine) return { ai: null };
-
-  els.listenTitle.innerHTML = label("app.aiThinking", {}, state.lang);
-  const names = state.customers.map((c) => (c.note ? `${c.name} (${c.note})` : c.name));
-  for (const provider of chain) {
-    try {
-      const ai = await provider.parseIntent(transcript, {
-        key: getKey(settings, provider.id),
-        model: getModel(settings, provider, "intent"),
-        names,
-        timeoutMs: AI_TIMEOUT_MS,
-      });
-      return { ai };
-    } catch (err) {
-      console.warn("AI understanding failed", provider.id, err?.code || err);
-      if (!AI_RETRY_CODES.has(err?.code)) break;
-    }
-  }
-  return { ai: null, failed: chain[0].label };
 }
 
 /* ---------------- answers by voice ---------------- */
@@ -1004,10 +969,22 @@ async function copyMessage() {
 }
 
 function openType(prefill) {
-  if (typeof prefill === "string") els.text.value = prefill;
-  view = view && DECISIONS.has(view.type) ? view : null;
+  if (typeof prefill === "string") {
+    els.text.value = prefill;
+  }
+
+  view = view && DECISIONS.has(view.type)
+    ? view
+    : null;
+
   typingOpen = true;
+
+  if (window.matchMedia(WIDE).matches) {
+    els.typeSlot.append(els.textform);
+  }
+
   render();
+
   els.text.focus();
 }
 

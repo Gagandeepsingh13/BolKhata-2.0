@@ -1,13 +1,6 @@
-/**
- * Settings pages: voice and AI (Free / Smart / Custom with bring-your-own
- * keys), appearance, language, backup and privacy. Provider choices are
- * generated from the registry, so a new provider appears automatically.
- */
-
-import { providersWith, cloudProviders, getProvider } from "../lib/providers/index.js";
-import { loadSettings, saveSettings, getKey, getModel, maskKey } from "../lib/settings.js";
-import { ProviderError } from "../lib/providers/http.js";
-import { t as plain, tf as plainf, label } from "../lib/i18n.js";
+/** Settings pages for local ledger processing, appearance, language, backup and privacy. */
+import { loadSettings, saveSettings } from "../lib/settings.js";
+import { t as plain, label } from "../lib/i18n.js";
 import { normalizePhone, prettyPhone } from "../lib/phone.js";
 import { escapeHtml as esc } from "../lib/format.js";
 import { icon } from "./icons.js";
@@ -17,7 +10,6 @@ export const SETTINGS_PAGES = ["root", "voice", "automation", "reports", "appear
 
 // Labels are HTML (Hindi with English underneath); status texts stay plain.
 const t = (key, lang) => label(key, {}, lang);
-const tf = (key, vars, lang) => label(key, vars, lang);
 
 const PAGE_TITLES = {
   root: "set.title",
@@ -42,23 +34,18 @@ const LANGUAGES = [
   { name: "অসমীয়া", english: "Assamese" },
 ];
 
-/** Prefer these when a configured model is missing on the user's key. */
-const MODEL_PREFERENCE = {
-  gemini: { stt: [/flash-lite/, /flash/], intent: [/flash-lite/, /flash/] },
-  groq: { stt: [/whisper-large-v3$/, /whisper/], intent: [/gpt-oss-120b/, /qwen/, /gpt-oss/, /llama/] },
-  openai: { stt: [/mini-transcribe/, /transcribe/, /whisper/], intent: [/mini/, /gpt-4o/, /gpt/] },
-};
-
 let settings = loadSettings();
-const status = {}; // providerId -> { kind: "ok"|"error"|"busy"|"warn", text }
 let hooks = {};
 let root;
 let page = "root";
-let chosenMode = null; // the mode the user tapped, until they leave the page
-let pickedSmart = null; // provider tapped in Smart mode before a key exists
 
 export function getSettings() {
   return settings;
+}
+
+// Compatibility with existing local-mode consumers.
+export function voiceMode() {
+  return "free";
 }
 
 export function settingsTitleKey(name) {
@@ -72,85 +59,25 @@ function persist() {
   hooks.onChange?.(settings);
 }
 
-/** free: browser only · smart: one provider does both · custom: anything else */
-export function voiceMode(value = settings) {
-  if (value.stt === "browser" && value.intent === "off") return "free";
-  if (value.stt === value.intent && value.stt !== "browser") return "smart";
-  return "custom";
-}
-
-function smartPick() {
-  if (pickedSmart) return pickedSmart;
-  if (voiceMode() === "smart") return settings.stt;
-  const withKey = cloudProviders().find((p) => getKey(settings, p.id));
-  return withKey?.id || "groq";
-}
-
 /* ---------------- building blocks ---------------- */
 
 const navRow = (name, iconName, title, sub) => `
-  <li><a class="row row--button" href="#settings/${name}" data-page="${name}">
+  <li><a class="row row--button" href="#settings/${name}" data-page="${name}">        
     <span class="badge accent">${icon(iconName)}</span>
     <span class="row-main"><b>${title}</b><span>${sub}</span></span>
     <span class="chevron">${icon("next")}</span>
   </a></li>`;
 
-function statusLine(provider) {
-  const L = lang();
-  const state = status[provider.id];
-  if (state) return `<p class="set-status set-status--${state.kind}" role="status">${state.kind === "ok" ? icon("done") : ""}<span>${esc(state.text)}</span></p>`;
-  const key = getKey(settings, provider.id);
-  return key
-    ? `<p class="set-status"><span>${t("set.keySet", L)}</span><code>${esc(maskKey(key))}</code></p>`
-    : `<p class="set-status set-status--muted">${t("set.keyNotSet", L)}</p>`;
-}
-
-function providerCard(provider, { title = true } = {}) {
-  const L = lang();
-  const key = getKey(settings, provider.id);
-  const models = provider.capabilities
-    .map(
-      (cap) => `
-      <label class="labelled"><span>${t(cap === "stt" ? "set.sttModel" : "set.intentModel", L)}</span>
-        <input class="field mono" type="text" data-model="${provider.id}:${cap}"
-          value="${esc(settings.models?.[provider.id]?.[cap] || "")}" placeholder="${esc(provider.models?.[cap] || "")}"
-          autocomplete="off" spellcheck="false" /></label>`
-    )
-    .join("");
-
-  return `
-    <div class="prov" data-provider="${provider.id}">
-      <div class="prov-head">
-        ${title ? `<strong>${esc(provider.label)}</strong>` : ""}
-        <a href="${esc(provider.keyUrl)}" target="_blank" rel="noopener noreferrer">${t("set.getKey", L)} ↗</a>
-      </div>
-      <div class="key-row">
-        ${icon("key")}
-        <input class="key-input mono" type="password" data-key="${provider.id}" value="${esc(key)}"
-          placeholder="${esc(plain("set.keyPlaceholder", L))}" autocomplete="off" spellcheck="false"
-          aria-label="${esc(provider.label)} API key" />
-        <button class="icon-btn" type="button" data-act="toggle-key" data-id="${provider.id}" aria-label="${esc(plain("set.show", L))}">${icon("eye")}</button>
-      </div>
-      <div class="actions">
-        <button class="btn btn--main" type="button" data-act="test" data-id="${provider.id}" ${key ? "" : "disabled"}>${t("set.test", L)}</button>
-        <button class="btn" type="button" data-act="clear" data-id="${provider.id}" ${key ? "" : "disabled"}>${t("set.clear", L)}</button>
-      </div>
-      ${statusLine(provider)}
-      <details class="models"><summary>${t("set.models", L)}</summary>${models}</details>
-    </div>`;
-}
-
 /* ---------------- pages ---------------- */
 
 function rootPage() {
   const L = lang();
-  const mode = voiceMode();
   const look = loadAppearance();
   const modeName = "Local Smart Engine";
   const language = L === "en" ? "English" : "हिन्दी + English";
   const automation = t(`auto.${settings.automation}`, L);
   return `
-   
+
     <h2 class="sec">${t("set.app", L)}</h2>
     <ul class="list">
       ${navRow("voice", "awaaz", t("set.voiceRow", L), modeName)}
@@ -162,45 +89,19 @@ function rootPage() {
     <h2 class="sec">${t("set.data", L)}</h2>
     <ul class="list">
       ${navRow("backup", "save", t("set.backup", L), t("set.backupSub", L))}
-      ${navRow("privacy", "safe", t("set.privacyRow", L), t("set.privacySub", L))}
+      ${navRow("privacy", "safe", t("set.privacyRow", L), t("set.privacySub", L))}    
     </ul>`;
 }
 
 function modeRow(attribute, active, iconName, title, sub) {
   return `
     <div class="opt ${active ? "on" : ""}">
-      <button class="opt-head" type="button" ${attribute} aria-pressed="${active}">
+      <button class="opt-head" type="button" ${attribute} aria-pressed="${active}">   
         <span class="badge accent">${icon(iconName)}</span>
         <span class="row-main"><b>${title}</b><span>${sub}</span></span>
         <span class="radio" aria-hidden="true"></span>
       </button>
     </div>`;
-}
-
-function modeCard(mode, active, iconName, title, sub, inner = "") {
-  return `
-    <div class="opt ${active ? "on" : ""}">
-      <button class="opt-head" type="button" data-voice-mode="${mode}" aria-pressed="${active}">
-        <span class="badge accent">${icon(iconName)}</span>
-        <span class="row-main"><b>${title}</b><span>${sub}</span></span>
-        <span class="radio" aria-hidden="true"></span>
-      </button>
-      ${active && inner ? `<div class="opt-body">${inner}</div>` : ""}
-    </div>`;
-}
-
-function engineChoices(name, list, selected, labelKey) {
-  const L = lang();
-  return list
-    .map(
-      (p) => `
-      <label class="choice-row">
-        <input type="radio" name="${name}" value="${p.id}" ${selected === p.id ? "checked" : ""} />
-        <span>${p.id === "browser" ? t("engine.browser", L) : esc(p[labelKey] || p.label)}</span>
-        ${p.needsKey ? `<em class="pill ${getKey(settings, p.id) ? "green" : "warn"}">${t(getKey(settings, p.id) ? "set.keySet" : "set.needsKey", L)}</em>` : ""}
-      </label>`
-    )
-    .join("");
 }
 
 function voicePage() {
@@ -239,7 +140,7 @@ function automationPage() {
         modeRow(`data-automation="${mode}"`, settings.automation === mode, icons[mode], t(`auto.${mode}`, L), t(`auto.${mode}Sub`, L))
       )
       .join("")}
-    <p class="hint hint--icon">${icon("safe")}<span>${t("auto.note", L)}</span></p>`;
+    <p class="hint hint--icon">${icon("safe")}<span>${t("auto.note", L)}</span></p>`; 
 }
 
 function reportsPage() {
@@ -307,12 +208,12 @@ function backupPage() {
       <p>${t("set.backupHelp", L)}</p>
       <button class="btn btn--main" type="button" data-act="export">${icon("save")}${t("set.export", L)}</button>
       <button class="btn" type="button" data-act="import">${icon("load")}${t("set.import", L)}</button>
-      <input type="file" accept="application/json,.json" data-import hidden />
+      <input type="file" accept="application/json,.json" data-import hidden />        
     </div>`;
 }
 
 function privacyPage() {
-  return `<div class="panel panel--icon"><span class="seal accent">${icon("safe")}</span><p>${t("set.privacy", lang())}</p></div>`;
+  return `<div class="panel panel--icon"><span class="seal accent">${icon("safe")}</span><p>${lang() === "en" ? "Ledger data and command processing stay on this device. Browser speech recognition and spoken replies may use online services. Sharing reports is optional and may require internet. Exported backups contain ledger data; keep them safe." : "खाते का डेटा और कमांड प्रोसेसिंग इसी डिवाइस पर रहती है। ब्राउज़र की आवाज़ पहचान और बोले गए जवाब ऑनलाइन सेवाओं का उपयोग कर सकते हैं। रिपोर्ट साझा करने के लिए इंटरनेट की आवश्यकता हो सकती है। बैकअप सुरक्षित रखें।"}</p></div>`;
 }
 
 const PAGES = {
@@ -328,68 +229,11 @@ const PAGES = {
 
 export function renderSettings(name = page) {
   const next = SETTINGS_PAGES.includes(name) ? name : "root";
-  if (next !== page) {
-    chosenMode = null;
-    pickedSmart = null;
-  }
   page = next;
   if (root) root.innerHTML = PAGES[page]();
 }
 
 /* ---------------- events ---------------- */
-
-function pickModel(providerId, capability, available) {
-  for (const re of MODEL_PREFERENCE[providerId]?.[capability] || []) {
-    const hit = available.find((id) => re.test(id));
-    if (hit) return hit;
-  }
-  return null;
-}
-
-async function testKey(providerId) {
-  const provider = getProvider(providerId);
-  const key = getKey(settings, providerId);
-  if (!provider || !key) return;
-  const L = lang();
-  status[providerId] = { kind: "busy", text: plain("set.testing", L) };
-  renderSettings();
-  const smart = (chosenMode || voiceMode()) === "smart";
-
-  try {
-    const { models } = await provider.test(key);
-    const notes = [plain("set.keyOk", L)];
-    if (models.length) {
-      for (const cap of provider.capabilities) {
-        const want = getModel(settings, provider, cap);
-        if (models.includes(want)) continue;
-        const next = pickModel(providerId, cap, models);
-        if (next) {
-          settings.models[providerId] = { ...(settings.models[providerId] || {}), [cap]: next };
-          notes.push(plainf("set.modelSwitched", { model: want, next }, L));
-        } else {
-          notes.push(plainf("set.modelMissing", { model: want }, L));
-        }
-      }
-    }
-    // In Smart mode the key does both jobs. Elsewhere a working key turns AI
-    // understanding on (and says so); it can be switched off.
-    if (smart) setBoth(providerId);
-    else if (settings.intent === "off" && provider.capabilities.includes("intent")) settings.intent = providerId;
-    if (settings.intent === providerId) notes.push(plainf("app.aiOn", { provider: provider.intentLabel || provider.label }, L));
-    persist();
-    status[providerId] = { kind: "ok", text: notes.join(" ") };
-  } catch (err) {
-    // A rejected key must not stay in charge of the microphone.
-    if (err?.code === "bad_key" && settings.stt === providerId && settings.intent === providerId) {
-      setBoth(null);
-      persist();
-    }
-    const code = err instanceof ProviderError ? err.code : "bad_response";
-    const detail = err?.detail ? ` (${String(err.detail).slice(0, 120)})` : "";
-    status[providerId] = { kind: "error", text: plainf(`prov.${code}`, { provider: provider.label }, L) + detail };
-  }
-  renderSettings();
-}
 
 /** Empty clears the number; a partial one is not saved. */
 function onPhone(input) {
@@ -410,55 +254,11 @@ function onPhone(input) {
 
 function onInput(event) {
   const phone = event.target.closest("[data-report-phone]");
-  if (phone) {
-    onPhone(phone);
-    return;
-  }
-  const keyInput = event.target.closest("[data-key]");
-  if (keyInput) {
-    const id = keyInput.dataset.key;
-    const value = keyInput.value.trim();
-    if (value) settings.keys[id] = value;
-    else delete settings.keys[id];
-    delete status[id];
-    const provider = getProvider(id);
-    const prefixes = [provider?.keyPrefix].flat().filter(Boolean);
-    if (value && prefixes.length && !prefixes.some((p) => value.startsWith(p))) {
-      status[id] = { kind: "warn", text: plainf("set.keyPrefix", { provider: provider.label, prefix: prefixes.join(" / ") }, lang()) };
-    }
-    if ((chosenMode || voiceMode()) === "smart") {
-      pickedSmart = id;
-      setBoth(value ? id : null);
-    }
-    persist();
-    // Enable the buttons without re-rendering, so the caret and focus stay put.
-    for (const button of root.querySelectorAll(`[data-act="test"][data-id="${id}"], [data-act="clear"][data-id="${id}"]`)) {
-      button.disabled = !value;
-    }
-    return;
-  }
-  const modelInput = event.target.closest("[data-model]");
-  if (modelInput) {
-    const [id, cap] = modelInput.dataset.model.split(":");
-    const value = modelInput.value.trim();
-    const current = { ...(settings.models[id] || {}) };
-    if (value) current[cap] = value;
-    else delete current[cap];
-    settings.models[id] = current;
-    persist();
-  }
+  if (phone) onPhone(phone);
 }
 
 async function onChange(event) {
   const target = event.target;
-  if (target.matches('input[type="radio"]')) {
-    if (target.name === "stt") settings.stt = target.value;
-    if (target.name === "intent") settings.intent = target.value;
-    chosenMode = "custom";
-    persist();
-    renderSettings();
-    return;
-  }
   if (target.matches("[data-import]") && target.files?.length) {
     const file = target.files[0];
     target.value = "";
@@ -466,65 +266,25 @@ async function onChange(event) {
   }
 }
 
-/** One provider for listening and understanding; null returns to Free. */
-function setBoth(id) {
-  settings.stt = id || "browser";
-  settings.intent = id || "off";
-}
-
 async function onClick(event) {
   const target = event.target.closest(
-    "[data-act], [data-voice-mode], [data-automation], [data-smart], [data-look-mode], [data-look-theme], [data-lang]"
+    "[data-act], [data-automation], [data-look-mode], [data-look-theme], [data-lang]"
   );
   if (!target) return;
-  const { act, id, voiceMode: mode, automation, smart, lookMode, lookTheme, lang: code } = target.dataset;
-
+  const { act, automation, lookMode, lookTheme, lang: code } = target.dataset;
   if (automation) {
     settings.automation = automation;
     persist();
-    renderSettings();
-  } else if (mode) {
-    chosenMode = mode;
-    if (mode === "free") {
-      settings.stt = "browser";
-      settings.intent = "off";
-      persist();
-    } else if (mode === "smart") {
-      const id = smartPick();
-      if (getKey(settings, id)) {
-        setBoth(id);
-        persist();
-      }
-    }
-    renderSettings();
-  } else if (smart) {
-    pickedSmart = smart;
-    chosenMode = "smart";
-    if (getKey(settings, smart)) {
-      setBoth(smart);
-      persist();
-    }
     renderSettings();
   } else if (lookMode || lookTheme) {
     setAppearance(lookMode ? { mode: lookMode } : { theme: lookTheme });
     renderSettings();
   } else if (code) {
     hooks.onLanguage?.(code);
-  } else if (act === "toggle-key") {
-    const input = root.querySelector(`[data-key="${id}"]`);
-    input.type = input.type === "password" ? "text" : "password";
-  } else if (act === "test") {
-    await testKey(id);
-  } else if (act === "clear") {
-    delete settings.keys[id];
-    delete status[id];
-    if (settings.stt === id && settings.intent === id) setBoth(null);
-    persist();
-    renderSettings();
   } else if (act === "export") {
     await hooks.onExport?.();
   } else if (act === "import") {
-    root.querySelector("[data-import]").click();
+    root.querySelector("[data-import]")?.click();
   }
 }
 
