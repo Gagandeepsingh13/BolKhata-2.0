@@ -1,0 +1,623 @@
+
+/* =========================================
+   BOLKHATA 2.0 - PREMIUM BUSINESS WORKSPACE
+   ========================================= */
+
+body.bk-v2 {
+    --premium-bg: #080e1b;
+    --premium-surface: #111c2e;
+    --premium-card: #17243a;
+    --premium-border: rgba(148,163,184,.16);
+    --premium-text: #f1f5f9;
+    --premium-muted: #a5b4cb;
+    --premium-teal: #5eead4;
+    --premium-purple: #a78bfa;
+
+    background:
+        radial-gradient(
+            ellipse at 10% 0%,
+            rgba(99,102,241,.12),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 100% 80%,
+            rgba(13,148,136,.08),
+            transparent 45%
+        ),
+        var(--premium-bg);
+
+    color: var(--premium-text);
+    min-height: 100dvh;
+}
+
+/* ---------- Global layout ---------- */
+
+.bk-v2 .app {
+    width: min(100%, 1500px);
+    max-width: 1500px;
+    margin-inline: auto;
+}
+
+.bk-v2 .topbar {
+    max-width: 1500px;
+    border-bottom: 1px solid var(--premium-border);
+    background: rgba(8,14,27,.92);
+}
+
+.bk-v2 .topbar-title {
+    letter-spacing: -.025em;
+}
+
+.bk-v2 .logo {
+    background: linear-gradient(
+        145deg, #8b5cf6, #4338ca
+    );
+    border: 1px solid rgba(196,181,253,.25);
+    box-shadow: 0 6px 24px rgba(99,102,241,.2);
+}
+
+.bk-v2 .ambient-one,
+.bk-v2 .ambient-two,
+.bk-v2 .ambient-three {
+    opacity: .08;
+    animation: none;
+    pointer-events: none;
+}
+
+.bk-v2 .screen:not([hidden]) {
+    animation: premium-page-enter .3s ease-out;
+}
+
+.bk-v2 [hidden] {
+    display: none !important;
+}
+
+/* ---------- Dashboard ---------- */
+
+.bk-v2 .bk-dashboard {
+    grid-template-columns:
+        minmax(0,1.15fr)
+        minmax(0,1fr);
+
+    gap: 24px;
+    align-items: start;
+}
+
+.bk-v2 .bk-welcome {
+    padding: 12px 4px 18px;
+}
+
+.bk-v2 .bk-welcome h2 {
+    color: var(--premium-text);
+    font-size: clamp(28px,3vw,42px);
+    font-weight: 750;
+    letter-spacing: -.05em;
+}
+
+.bk-v2 .bk-welcome p {
+    color: var(--premium-muted);
+}
+
+.bk-v2 .bk-eyebrow {
+    color: var(--premium-teal);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* ---------- Financial cards ---------- */
+
+.bk-v2 .bk-balance {
+    background:
+        radial-gradient(
+            ellipse at 100% 0%,
+            rgba(45,212,191,.22),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 0% 100%,
+            rgba(139,92,246,.35),
+            transparent 60%
+        ),
+        linear-gradient(
+            135deg,#1d2348,#123b47
+        );
+
+    border: 1px solid rgba(167,139,250,.22);
+    border-radius: 26px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.2);
+}
+
+.bk-v2 #total {
+    font-size: clamp(34px,5vw,56px);
+    font-weight: 750;
+    letter-spacing: -.05em;
+    font-variant-numeric: tabular-nums;
+}
+
+.bk-v2 .bk-mini,
+.bk-v2 .mini {
+    background: linear-gradient(
+        145deg,#1b2941,#111c2e
+    );
+
+    border: 1px solid var(--premium-border);
+    border-radius: 20px;
+    color: var(--premium-text);
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.bk-v2 #todayCredit {
+    color: #c4b5fd;
+}
+
+.bk-v2 #todayPay {
+    color: #5eead4;
+}
+
+/* ---------- Voice workspace ---------- */
+
+.bk-v2 .bk-voice-workspace {
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(99,102,241,.09),
+            transparent 65%
+        ),
+        var(--premium-surface);
+
+    border: 1px solid var(--premium-border);
+    border-radius: 26px;
+    padding: clamp(16px,3vw,26px);
+    overflow: hidden;
+}
+
+.bk-v2 #voiceOrbCanvas {
+    max-width: 100%;
+    filter: drop-shadow(
+        0 0 20px rgba(45,212,191,.12)
+    );
+}
+
+.bk-v2 #holdHint {
+    color: var(--premium-muted);
+    font-size: 12px;
+}
+
+.bk-v2 #engine {
+    border: 1px solid rgba(94,234,212,.2);
+    background: rgba(13,148,136,.08);
+    color: var(--premium-teal);
+    border-radius: 20px;
+}
+
+/* ---------- Customer workspace ---------- */
+
+.bk-v2 .bk-customer-workspace {
+    background: var(--premium-surface);
+    border: 1px solid var(--premium-border);
+    border-radius: 26px;
+    padding: clamp(16px,3vw,24px);
+}
+
+.bk-v2 #search {
+    width: 100%;
+    background: #0c1627;
+    border: 1px solid #2b3b52;
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--premium-text);
+    outline: none;
+    transition: border-color .2s;
+}
+
+.bk-v2 #search:focus {
+    border-color: #5eead4;
+}
+
+.bk-v2 #customers > * {
+    border-radius: 14px;
+    transition:
+        background .2s ease,
+        transform .2s ease;
+}
+
+.bk-v2 #customers {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.bk-v2 .chip {
+    background: #17243a;
+    border: 1px solid var(--premium-border);
+    color: #cbd5e1;
+    border-radius: 30px;
+    transition:
+        background .2s,
+        border-color .2s;
+}
+
+/* ---------- Reports and settings ---------- */
+
+.bk-v2 #screen-reports,
+.bk-v2 #screen-settings,
+.bk-v2 #screen-customer {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    min-width: 0;
+}
+
+.bk-v2 #bkBusinessAnalytics {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+}
+
+.bk-v2 #screen-reports .bi-grid {
+    grid-template-columns:
+        repeat(auto-fit,minmax(170px,1fr));
+}
+
+.bk-v2 #screen-reports .bi-metric {
+    min-height: 120px;
+}
+
+.bk-v2 #screen-reports .bi-card,
+.bk-v2 #screen-reports .bc-card {
+    box-shadow: 0 8px 22px rgba(0,0,0,.12);
+}
+
+.bk-v2 #screen-settings input,
+.bk-v2 #screen-settings select,
+.bk-v2 #screen-customer input {
+    background: #111c2e;
+    border: 1px solid #334155;
+    color: var(--premium-text);
+    border-radius: 12px;
+}
+
+.bk-v2 #screen-settings button,
+.bk-v2 #screen-customer button {
+    transition:
+        background .2s ease,
+        border-color .2s ease;
+}
+
+/* ---------- Navigation ---------- */
+
+.bk-v2 #nav {
+    background: rgba(12,20,35,.97);
+    border-color: var(--premium-border);
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+
+.bk-v2 #nav button {
+    transition:
+        color .2s ease,
+        background .2s ease,
+        transform .2s ease;
+}
+
+.bk-v2 #nav button[aria-current="page"],
+.bk-v2 #nav button.active {
+    color: var(--premium-teal);
+}
+
+.bk-v2 #bkQuickToggle {
+    background: linear-gradient(
+        145deg,#14b8a6,#0f766e
+    );
+
+    border: 1px solid rgba(94,234,212,.3);
+    box-shadow: 0 8px 25px rgba(13,148,136,.25);
+    transition: transform .2s ease;
+}
+
+.bk-v2 #bkQuickMenu {
+    background: #111c2e;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.3);
+}
+
+/* ---------- Transaction confirmation ---------- */
+
+.bk-v2 #status:not([hidden]) {
+    border-radius: 24px;
+    animation: premium-page-enter .25s ease-out;
+}
+
+.bk-v2 #status button {
+    border-radius: 12px;
+    transition:
+        transform .15s ease,
+        background .2s ease;
+}
+
+.bk-v2 #text {
+    background: #111c2e;
+    color: var(--premium-text);
+    border-color: #334155;
+    border-radius: 14px;
+}
+
+.bk-v2 #text:focus {
+    border-color: #5eead4;
+    outline: none;
+}
+
+/* ---------- Login and enrollment ---------- */
+
+#bkAuthGate {
+    background:
+        radial-gradient(
+            ellipse at 15% 15%,
+            rgba(124,58,237,.2),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 90% 90%,
+            rgba(13,148,136,.15),
+            transparent 45%
+        ),
+        #080e1b;
+}
+
+#bkAuthGate .bka-card {
+    border: 1px solid rgba(148,163,184,.2);
+    border-radius: 28px;
+    background: linear-gradient(
+        145deg,#17243a,#0f172a
+    );
+
+    box-shadow: 0 24px 70px rgba(0,0,0,.3);
+    animation: premium-page-enter .4s ease-out;
+}
+
+#bkAuthGate .bka-submit {
+    background: linear-gradient(
+        110deg,#0f766e,#0d9488
+    );
+
+    border-radius: 14px;
+    color: #fff;
+    transition: transform .2s ease;
+}
+
+#bkSessionButton,
+#bkUsersButton {
+    background: #17243a;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+/* ---------- Home intelligence preview ---------- */
+
+#bkHomeIntelligence {
+    background: linear-gradient(
+        145deg,#17243a,#101b2d
+    );
+
+    border: 1px solid rgba(148,163,184,.16);
+    border-radius: 22px;
+    padding: 22px;
+    color: #f1f5f9;
+    min-width: 0;
+}
+
+.ph-eyebrow {
+    color: #5eead4;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.ph-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ph-heading h3 {
+    margin: 8px 0 0;
+    font-size: 19px;
+    letter-spacing: -.5px;
+}
+
+.ph-heading a {
+    color: #5eead4;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.ph-metrics {
+    display: grid;
+    grid-template-columns:
+        repeat(2,minmax(0,1fr));
+    gap: 12px;
+}
+
+.ph-metric {
+    background: rgba(8,14,27,.4);
+    border: 1px solid rgba(148,163,184,.1);
+    border-radius: 14px;
+    padding: 15px;
+}
+
+.ph-metric span {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.ph-metric strong {
+    font-size: clamp(19px,2vw,26px);
+    overflow-wrap: anywhere;
+}
+
+.ph-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 145px;
+    gap: 8px;
+    padding-top: 18px;
+    margin-top: 12px;
+}
+
+.ph-day {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+}
+
+.ph-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 105px;
+    width: 100%;
+    gap: 4px;
+}
+
+.ph-bar {
+    width: 36%;
+    max-width: 20px;
+    border-radius: 5px 5px 0 0;
+    transform-origin: bottom;
+    animation: premium-bar-grow .5s ease-out;
+}
+
+.ph-credit {
+    background: linear-gradient(
+        0deg,#7c3aed,#c4b5fd
+    );
+}
+
+.ph-collection {
+    background: linear-gradient(
+        0deg,#0d9488,#5eead4
+    );
+}
+
+.ph-day small {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.ph-legend {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    margin-top: 14px;
+}
+
+.ph-insight {
+    padding: 12px 14px;
+    background: rgba(13,148,136,.08);
+    border-left: 2px solid #2dd4bf;
+    border-radius: 5px 10px 10px 5px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin-top: 18px;
+}
+
+/* ---------- Lightweight interactions ---------- */
+
+@media (hover:hover) {
+    .bk-v2 .mini:hover {
+        transform: translateY(-3px);
+        border-color: rgba(94,234,212,.3);
+    }
+
+    .bk-v2 #customers > *:hover {
+        background: rgba(148,163,184,.07);
+    }
+
+    .bk-v2 #bkQuickToggle:hover {
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes premium-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes premium-bar-grow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+/* ---------- Responsive mobile layout ---------- */
+
+@media (max-width: 980px) {
+    .bk-v2 .bk-dashboard {
+        grid-template-columns: minmax(0,1fr);
+        gap: 18px;
+    }
+
+    .bk-v2 #screen-reports,
+    .bk-v2 #screen-settings,
+    .bk-v2 #screen-customer {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .bk-v2 .bk-balance {
+        border-radius: 22px;
+        padding: 22px;
+    }
+
+    .bk-v2 .bk-customer-workspace,
+    .bk-v2 .bk-voice-workspace {
+        border-radius: 20px;
+        padding: 16px;
+    }
+
+    .bk-v2 #screen-reports .bi-grid {
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+    }
+
+    #bkHomeIntelligence {
+        padding: 16px;
+    }
+
+    .ph-metric {
+        padding: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bk-v2 .screen,
+    .bk-v2 .mini,
+    .bk-v2 .ph-bar,
+    .bk-v2 #status,
+    #bkAuthGate .bka-card {
+        animation: none !important;
+        transition: none !important;
+    }
+}

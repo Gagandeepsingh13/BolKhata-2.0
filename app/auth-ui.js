@@ -176,7 +176,33 @@ function showForm(register, resolve) {
 
       form.reset();
 
-      showEnrollmentStatus(result, resolve);
+      
+      if (register) {
+
+        // Offer enrollment only during new registration.
+        showEnrollmentStatus(result, resolve);
+
+      } else {
+
+        // Existing users enter the workspace directly.
+        if (!getSession()) {
+          window.location.reload();
+          return;
+        }
+
+        touchSession();
+
+        gate.hidden = true;
+        showWorkspace();
+
+        sessionButton.hidden = false;
+        sessionButton.textContent = "Lock / Sign out";
+
+        mountUsersManager();
+
+        resolve(result);
+      }
+
 
     } catch (error) {
       errorBox.textContent =

@@ -4,9 +4,21 @@
  * Offline application service worker.
  */
 
-const VERSION = "bol-khata-v2.0-native-tts-01";
+const VERSION = "bol-khata-v2.0-library-fix-02";
 
 const SHELL = [
+"./vendor/jspdf.umd.min.js",
+"./vendor/pptxgen.bundle.js",
+"./vendor/html2canvas.min.js",
+"./app/report-sharing.js",
+"./styles/report-sharing.css",
+"./app/premium-ui.js",
+"./styles/premium-ui.css",
+"./app/business-charts.js",
+"./styles/business-charts.css",
+"./app/business-analytics.js",
+"./app/business-ui.js",
+"./styles/business.css",
   "./styles/enrollment.css",
   "./app/enrollment-ui.js",
   "./lib/biometrics/capture.js",

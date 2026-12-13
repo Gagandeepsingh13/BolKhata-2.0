@@ -1,3 +1,6 @@
+import { openReportSharing } from "./report-sharing.js";
+import { renderPremiumHome } from "./premium-ui.js";
+import { renderBusinessAnalytics } from "./business-ui.js";
 /**
  * App wiring: voice or typed input -> local resolver -> ledger -> replies.
  * Command understanding is local-only. Browser speech and external sharing
@@ -406,6 +409,24 @@ function renderNotice() {
 }
 
 function render() {
+            queueMicrotask(() => {
+                if (
+                    route.screen === "home" &&
+                    getSession()
+                ) {
+                    renderPremiumHome();
+                }
+            });
+        
+            queueMicrotask(() => {
+                if (
+                    route.screen === "reports" &&
+                    getSession()
+                ) {
+                    renderBusinessAnalytics();
+                }
+            });
+        
   applyStatic();
   renderScreens();
   renderHeader();
@@ -576,10 +597,53 @@ async function answerOpenCard(text) {
   const answer = yesNo(text);
 
   if (view.type === "held") {
-    if (answer === "yes") await confirmHeld();
-    else if (answer === "no") ACTIONS["cancel-held"]();
-    return Boolean(answer);
-  }
+        if (answer === "yes") {
+            await confirmHeld();
+            return true;
+        }
+
+        if (answer === "no") {
+            ACTIONS["cancel-held"]();
+            return true;
+        }
+
+        const correction = String(text || "").trim().match(
+            /^(?:change amount to|make it|amount|change|correct|nahi|nahin|नहीं|रकम|राशि)\s+(\d+)\s*(?:rupees|rupaye|रुपये|kar do|कर दो)?$/i
+        );
+
+        if (correction && state.held) {
+            const amount = Number(correction[1]);
+
+            if (
+                Number.isSafeInteger(amount) &&
+                amount > 0 &&
+                amount <= 1000000 &&
+                !state.held.command.items?.length
+            ) {
+                const previous = state.held;
+                state.held = null;
+
+                hold({
+                    command: {
+                        ...previous.command,
+                        amount
+                    },
+                    customerId: previous.customerId,
+                    turnId: previous.turnId,
+                    forceNew: previous.forceNew,
+                    reason: "answer",
+                    heard: text
+                });
+
+                return true;
+            }
+
+            speakText("Please enter a valid amount or cancel this transaction.");
+            return true;
+        }
+
+        return false;
+    }
   if (answer === "no") {
     ACTIONS.dismiss();
     return true;
@@ -634,11 +698,19 @@ function commandFromDraft(draft) {
 
 /** A draft completed by voice is shown for one confirming tap. */
 function proposeDraft(draft) {
-  state.draft = null;
-  const entry = { command: commandFromDraft(draft), customerId: draft.customerId, heard: draft.transcript };
-  if (getSettings().automation === "auto") requestCommit(entry);
-  else hold({ ...entry, reason: "answer" });
-}
+        state.draft = null;
+
+        const entry = {
+            command: commandFromDraft(draft),
+            customerId: draft.customerId,
+            heard: draft.transcript
+        };
+
+        hold({
+            ...entry,
+            reason: "answer"
+        });
+    }
 
 /** A draft completed by tapping: everything was on screen, so save it. */
 async function advanceDraft(changes) {
@@ -688,15 +760,22 @@ function hold({ command, customerId, reason, heard = "", turnId = uuid(), forceN
 }
 
 /** Save now, unless this payment needs a second look first. */
-async function requestCommit({ command, customerId, heard = "", turnId = uuid() }) {
-  const customer = targetCustomer(command, customerId);
-  if (isOverpayment(command, customer)) {
-    hold({ command, customerId: customer?.id, reason: "overpay", heard, turnId });
-    return;
-  }
-  state.held = null;
-  await commit(command, turnId, customer?.id, heard);
-}
+async function requestCommit({
+        command,
+        customerId,
+        heard = "",
+        turnId = uuid()
+    }) {
+        const customer = targetCustomer(command, customerId);
+
+        hold({
+            command,
+            customerId: customer?.id ?? customerId,
+            reason: "answer",
+            heard,
+            turnId
+        });
+    }
 
 async function routeResult(result) {
   const command = result.command;
@@ -827,6 +906,22 @@ function showShare(message, { titleKey, name = "", phone = "" }) {
 
 /** Reports go to the shopkeeper's own number when one is saved. */
 function shareReport(kind) {
+            if (kind !== "dues") {
+                if (route.screen !== "reports") {
+                    navigate("#reports");
+                }
+
+                setTimeout(() => {
+                    try {
+                        openReportSharing();
+                    } catch (error) {
+                        window.alert(error.message);
+                    }
+                }, 250);
+
+                return;
+            }
+        
   const common = { customers: state.customers, lang: state.lang };
   const message =
     kind === "dues"

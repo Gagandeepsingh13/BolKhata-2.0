@@ -45,3 +45,12 @@ backup-ui-*/
 # System files
 .DS_Store
 Thumbs.db
+
+/offline-models/
+/android/app/src/main/assets/models/
+/android/app/libs/*.aar
+/android-build-log.txt
+/offline-integration-source.txt
+/sherpa-api-source.txt
+/.vercel/
+
